@@ -34,6 +34,111 @@ encrypted quarantine, storage of clean files with a repeat scan after new
 signatures arrive, and a queue for an offline sandbox. They are described in
 [gateway/README.md](gateway/README.md).
 
+## Add the network service to ClamAV: the process
+
+This repository does not contain ClamAV. You install ClamAV from its official
+source, then add this service in front of it. ClamAV is not changed.
+
+![Adding the network service to ClamAV: six steps](docs/images/add-to-clamav.svg)
+
+You need Go 1.25 or newer (the version named in `gateway/go.mod`) and a Linux
+or macOS machine.
+
+### Step 1. Install ClamAV
+
+```sh
+sudo apt install clamav-daemon clamav-freshclam   # Debian, Ubuntu
+brew install clamav                               # macOS
+```
+
+For other systems see the official guide:
+<https://docs.clamav.net/manual/Installing.html>
+
+### Step 2. Get the virus signatures
+
+```sh
+sudo freshclam
+```
+
+Keep `freshclam` running as a service. `scangate` refuses to scan when the
+signatures are more than 7 days old.
+
+### Step 3. Start `clamd` with a local socket
+
+Use your system's `clamd` service, or start from the example settings in
+[gateway/config/clamd.conf.example](gateway/config/clamd.conf.example). Note
+the path of the socket. On Debian and Ubuntu it is usually
+`/var/run/clamav/clamd.ctl`.
+
+### Step 4. Download and build `scangate`
+
+```sh
+git clone https://github.com/rdhillbb/clamavnetwork.git
+cd clamavnetwork
+CGO_ENABLED=0 go -C gateway build -o .runtime/scangate ./cmd/scangate
+```
+
+The program is written to `gateway/.runtime/scangate`. To build for a Linux
+server from another machine:
+
+```sh
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go -C gateway build -o .runtime/scangate-linux ./cmd/scangate
+```
+
+### Step 5. Start `scangate`
+
+```sh
+TZ=UTC gateway/.runtime/scangate serve \
+  --clamd-socket /var/run/clamav/clamd.ctl \
+  --data-dir /var/lib/scangate \
+  --http-addr 127.0.0.1:5125 \
+  --grpc-addr 127.0.0.1:5126
+```
+
+Put in your own socket path, data folder and addresses. The user that runs
+`scangate` must be allowed to use the `clamd` socket and to write to the data
+folder.
+
+### Step 6. Check it and scan a file
+
+```sh
+curl -sS http://127.0.0.1:5125/v1/health
+```
+
+```json
+{"status":"ok","signatures_updated":"2026-11-22T06:27:13Z"}
+```
+
+```sh
+curl -sS -X POST http://127.0.0.1:5125/v1/scan \
+  -H "Content-Type: application/octet-stream" \
+  -H "X-Filename: sample.txt" \
+  -H "X-Tenant: tenant-alpha" \
+  --data-binary @sample.txt
+```
+
+```json
+{"result":"clean","scan_id":"scan-7420a60a1f3fffe01876e997f8fc597f","sha256":"afe827e31b44ca8216ef2662bc084329d562a97cc75253c7fa49384e233ab263"}
+```
+
+A file that matches a virus signature comes back like this:
+
+```json
+{"result":"infected","reason":"malware","detail":"malware signature matched","threat":"Eicar-Test-Signature","scan_id":"scan-82d2ffe016a77c7700689253a93291a5"}
+```
+
+### On a server
+
+The steps above run the service on one machine for a first try. For a server
+(a service user, start at boot, an API key, hardening of `clamd`) follow
+[gateway/docs/build-install-setup-instructions.md](gateway/docs/build-install-setup-instructions.md).
+
+### When ClamAV is updated
+
+ClamAV updates come from the official ClamAV source, not from this
+repository. After a ClamAV update, run the checks in
+[gateway/ops/patching/PATCH-RUNBOOK.md](gateway/ops/patching/PATCH-RUNBOOK.md).
+
 ## The path of a file
 
 ![The path of a file: five steps from arrival to verdict](docs/images/scan-pipeline.svg)
@@ -73,28 +178,6 @@ start it; the guides use 5125 and 5126.
 | Call the APIs | [gateway/docs/API-AND-INTERFACE-GUIDE.md](gateway/docs/API-AND-INTERFACE-GUIDE.md) |
 | Use the command line and the APIs as an end user | [gateway/docs/END-USER-API-CLI-GUIDE.md](gateway/docs/END-USER-API-CLI-GUIDE.md) |
 | Run the test suite | [testapps/USER-GUIDE.md](testapps/USER-GUIDE.md) |
-
-## Requirements
-
-- Go 1.25 or newer (the version named in `gateway/go.mod`)
-- A running ClamAV daemon (`clamd`) to scan real files
-
-## Build
-
-From the root of this repository:
-
-```sh
-CGO_ENABLED=0 go -C gateway build -o .runtime/scangate ./cmd/scangate
-```
-
-The program is written to `gateway/.runtime/scangate`. For a Linux server:
-
-```sh
-GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go -C gateway build -o .runtime/scangate-linux ./cmd/scangate
-```
-
-How you place the program on a server and start it is up to you. The build
-and install guide shows one way.
 
 ## Run the tests
 
