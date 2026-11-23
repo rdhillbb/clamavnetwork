@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scangate + ClamAV - Build, Install, and Setup Instructions (HTML)</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-alt: #edf3f6;
+      --text: #14222c;
+      --muted: #4b5e6b;
+      --border: #cbd5e1;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --warn-bg: #fffbeb;
+      --warn-text: #78350f;
+      --warn-border: #f59e0b;
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --warn-bg: #2e1a05;
+      --warn-text: #fde68a;
+      --warn-border: #fbbf24;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    main { max-width: 1120px; margin: 0 auto; }
+    header.hero, section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.65rem;
+      margin-bottom: 1.25rem;
+    }
+    header.hero {
+      border-top: 6px solid var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    h1 { margin: 0 0 0.35rem; font-size: 1.55rem; }
+    h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.2rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+    h3 { margin: 1.1rem 0 0.45rem; font-size: 1.02rem; }
+    p { margin: 0 0 0.7rem; }
+    ul, ol { margin: 0.3rem 0 0.7rem; padding-left: 1.4rem; }
+    li { margin-bottom: 0.35rem; }
+    .subtitle { color: var(--muted); }
+    .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .callout {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      border-left: 6px solid var(--warn-border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; margin-top: 0.5rem; }
+    th, td { text-align: left; padding: 0.68rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 700; white-space: nowrap; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87em;
+      background: var(--surface-alt);
+      padding: 0.12rem 0.36rem;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      margin: 0.45rem 0 0.75rem;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div>
+      <h1>Build, Install, and Setup Instructions (<code>scangate</code> + <code>clamd</code>)</h1>
+      <p class="subtitle">HTML review edition of <code>gateway/docs/build-install-setup-instructions.md</code> for operators and AI deployment agents.</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="Gateway-README.html">Gateway README (HTML)</a>
+      <a class="btn" href="Gateway-API-And-Interface-Reference.html">API Reference (HTML)</a>
+      <button class="btn" type="button" id="themeToggle">Switch to Dark Mode</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>Hard Rules (Fail Closed)</h2>
+    <div class="callout">
+      <ol>
+        <li><strong>No TCP <code>clamd</code>:</strong> Keep <code>TCPSocket</code> disabled. Use only local Unix socket <code>/run/clamav/clamd.sock</code> (<code>0660</code>).</li>
+        <li><strong>Matching UTC timezone:</strong> Run BOTH <code>clamd</code> (<code>clamav-daemon</code>) and <code>scangate</code> with <code>TZ=UTC</code> so the 7-day signature freshness gate matches cleanly.</li>
+        <li><strong>Zero hardcoded secrets &amp; exact <code>GATEWAY_QUARANTINE_KEY</code> rule:</strong> Generate <code>GATEWAY_API_KEY</code> (shared bearer token = Node's <code>MALWARE_SCANNER_TOKEN</code>) into <code>/etc/scangate/scangate.env</code> (<code>0640</code>) or fetch from your host secret manager. <code>GATEWAY_QUARANTINE_KEY</code> (32-byte hex AES-256-GCM key) is required <strong>only</strong> for non-loopback <code>scangate serve</code> with <code>--retain-files</code> / <code>GATEWAY_RETAIN_FILES=true</code> (loopback retained <code>serve</code> uses an ephemeral key; under default zero retention an unset key is allowed, while a set-but-malformed key still fails startup).</li>
+        <li><strong>Explicit listen addresses:</strong> Set BOTH <code>GATEWAY_HTTP_ADDR</code> and <code>GATEWAY_GRPC_ADDR</code>. <code>scangate serve</code> exits non-zero without them.</li>
+        <li><strong>No plain HTTP across hosts:</strong> Keep <code>127.0.0.1:5125</code> on loopback for same-host callers, or put TLS (<code>https://...</code>) in front of it for remote callers.</li>
+        <li><strong>Default zero uploaded-file retention:</strong> <code>scangate serve</code> defaults to <code>--retain-files=false</code> (<code>GATEWAY_RETAIN_FILES=false</code>), deleting every temp copy immediately after scanning so <code>GATEWAY_CLEAN_DIR</code> (<code>clean/</code>) and <code>GATEWAY_QUARANTINE_DIR</code> (<code>quarantine/</code>) stay empty while audit metadata remains logged. Starting <code>serve</code> with <code>GATEWAY_AREA_MODE=area5_cdr</code> or <code>--sandbox-url</code>/<code>--sandbox-unix-socket</code> without <code>--retain-files</code> / <code>GATEWAY_RETAIN_FILES=true</code> fails closed at startup. In zero-retention mode, <code>CLEAN</code> for JPEG/PNG means "scanned and inspected" (the re-encoded copy is discarded, so callers keep their original bytes).</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>File Inventory (Source -&gt; Server Target Location)</h2>
+    <h3>1. Artifacts Copied from Build Host to Server</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Artifact</th>
+          <th>Repo Source / Build Command</th>
+          <th>Target Server Path</th>
+          <th>Owner &amp; Mode</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>scangate</code> Linux binary</strong></td>
+          <td><code>GOOS=linux GOARCH=&lt;amd64|arm64&gt; CGO_ENABLED=0 go -C gateway build -o .runtime/scangate-linux ./cmd/scangate</code></td>
+          <td><code>/usr/local/bin/scangate</code></td>
+          <td><code>root:root</code> <code>0755</code></td>
+        </tr>
+        <tr>
+          <td><strong>Hardened <code>clamd</code> config</strong></td>
+          <td><code>gateway/config/clamd.conf.example</code></td>
+          <td>Ubuntu/Debian: <code>/etc/clamav/clamd.conf</code><br>RHEL/Rocky/Alma: <code>/etc/clamd.d/scan.conf</code></td>
+          <td><code>root:root</code> <code>0644</code></td>
+        </tr>
+        <tr>
+          <td><strong>Canary check script</strong> <em>(optional)</em></td>
+          <td><code>gateway/ops/patching/canary-check.sh</code></td>
+          <td><code>/usr/local/bin/scangate-canary-check.sh</code></td>
+          <td><code>root:root</code> <code>0755</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>2. Directories &amp; Files Created Directly on the Server</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Server Path</th>
+          <th>Owner &amp; Mode</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Data &amp; audit dirs</strong></td>
+          <td><code>/var/lib/scangate/{staging,tmp,clean,quarantine,audit}</code></td>
+          <td><code>scangate:scangate</code> <code>0750</code></td>
+          <td>Staging root, ephemeral temp dir (deleted right after each scan), <code>clean</code> and <code>quarantine</code> dirs (stay empty by default under zero-retention <code>serve</code>; populated only with <code>GATEWAY_RETAIN_FILES=true</code>), SQLite WAL <code>scans.db</code> + <code>scans.jsonl</code></td>
+        </tr>
+        <tr>
+          <td><strong>Gateway env file</strong></td>
+          <td><code>/etc/scangate/scangate.env</code></td>
+          <td><code>root:scangate</code> <code>0640</code></td>
+          <td>Config and secrets (<code>GATEWAY_API_KEY</code>, plus <code>GATEWAY_QUARANTINE_KEY</code> when <code>GATEWAY_RETAIN_FILES=true</code> on non-loopback <code>serve</code>)</td>
+        </tr>
+        <tr>
+          <td><strong><code>systemd</code> service</strong></td>
+          <td><code>/etc/systemd/system/scangate.service</code></td>
+          <td><code>root:root</code> <code>0644</code></td>
+          <td>Supervises <code>/usr/local/bin/scangate serve</code></td>
+        </tr>
+        <tr>
+          <td><strong>ClamAV Unix socket</strong></td>
+          <td><code>/run/clamav/clamd.sock</code></td>
+          <td><code>clamav:clamav</code> <code>0660</code></td>
+          <td>Created at runtime by <code>clamav-daemon</code></td>
+        </tr>
+        <tr>
+          <td><strong>Virus signature DBs</strong></td>
+          <td><code>/var/lib/clamav/</code></td>
+          <td><code>clamav:clamav</code> <code>0755</code></td>
+          <td>Populated by <code>freshclam</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Step 1: Cross-Compile Static Linux Binary</h2>
+    <pre>GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go -C gateway build -o .runtime/scangate-linux ./cmd/scangate</pre>
+    <p>Copy <code>gateway/.runtime/scangate-linux</code> to <code>/usr/local/bin/scangate</code> (<code>0755</code>) and copy <code>gateway/config/clamd.conf.example</code> into place for Step 2.</p>
+  </section>
+
+  <section class="card">
+    <h2>Step 2: Install &amp; Harden ClamAV (<code>clamd</code> + <code>freshclam</code>)</h2>
+    <p>Install packages (<code>apt-get install -y clamav-daemon clamav-freshclam curl openssl</code> on Debian/Ubuntu, or <code>dnf install -y clamav clamd clamav-update curl openssl</code> on RHEL/Rocky/Alma), install <code>clamd.conf.example</code>, and verify:</p>
+    <ul>
+      <li><code>LocalSocket /run/clamav/clamd.sock</code>, <code>LocalSocketMode 660</code>, <code>FixStaleSocket yes</code>, <code>EnableShutdownCommand no</code></li>
+      <li><code>FIPSCryptoHashLimits yes</code>, <code>FailIfCvdOlderThan 7</code></li>
+      <li><code>AlertOLE2Macros yes</code>, <code>AlertEncrypted yes</code>, <code>AlertEncryptedArchive yes</code>, <code>AlertEncryptedDoc yes</code>, <code>AlertExceedsMax yes</code></li>
+      <li><code>StreamMaxLength 100M</code>, <code>MaxFileSize 100M</code>, <code>MaxScanSize 250M</code>, <code>MaxRecursion 10</code>, <code>MaxFiles 10000</code></li>
+    </ul>
+    <p>Add systemd drop-in <code>/etc/systemd/system/clamav-daemon.service.d/override.conf</code>:</p>
+    <pre>[Service]
+Environment="TZ=UTC"
+RuntimeDirectory=clamav
+RuntimeDirectoryMode=0755</pre>
+    <p>Download virus signatures in UTC and start ClamAV:</p>
+    <pre>sudo systemctl stop clamav-freshclam || true
+sudo TZ=UTC freshclam
+sudo systemctl daemon-reload
+sudo systemctl enable --now clamav-freshclam clamav-daemon
+test -S /run/clamav/clamd.sock</pre>
+  </section>
+
+  <section class="card">
+    <h2>Step 3 &amp; Step 4: User, Secrets, and <code>systemd</code> Service</h2>
+    <pre>id -u scangate >/dev/null 2>&1 || sudo useradd --system --home /var/lib/scangate --shell /usr/sbin/nologin -G clamav scangate
+sudo mkdir -p /var/lib/scangate/{staging,tmp,clean,quarantine,audit} /etc/scangate
+sudo chown -R scangate:scangate /var/lib/scangate
+sudo chmod 0750 /var/lib/scangate /var/lib/scangate/{staging,tmp,clean,quarantine,audit}
+AKEY="$(openssl rand -hex 32)"
+# Only needed if enabling GATEWAY_RETAIN_FILES=true for non-loopback serve:
+# QKEY="$(openssl rand -hex 32)"</pre>
+    <p>Write <code>/etc/scangate/scangate.env</code> (<code>0640</code>, <code>root:scangate</code>):</p>
+    <pre>TZ=UTC
+CLAMD_SOCKET=/run/clamav/clamd.sock
+GATEWAY_DATA_DIR=/var/lib/scangate
+SCAN_STAGING_ROOT=/var/lib/scangate/staging
+GATEWAY_TEMP_DIR=/var/lib/scangate/tmp
+GATEWAY_CLEAN_DIR=/var/lib/scangate/clean
+GATEWAY_QUARANTINE_DIR=/var/lib/scangate/quarantine
+GATEWAY_AUDIT_DB_PATH=/var/lib/scangate/audit/scans.db
+GATEWAY_AUDIT_JSONL_PATH=/var/lib/scangate/audit/scans.jsonl
+GATEWAY_HTTP_ADDR=127.0.0.1:5125
+GATEWAY_GRPC_ADDR=127.0.0.1:5126
+GATEWAY_RETAIN_FILES=false
+GATEWAY_AREA_MODE=area1_refuse
+GATEWAY_API_KEY=&lt;insert AKEY or fetch live from secret store&gt;
+# Leave GATEWAY_QUARANTINE_KEY unset under default zero retention (a set-but-malformed key still fails startup).
+# For opt-in CDR/download/rescan deployments, enable retention and provide GATEWAY_QUARANTINE_KEY:
+# GATEWAY_RETAIN_FILES=true
+# GATEWAY_AREA_MODE=area5_cdr
+# GATEWAY_QUARANTINE_KEY=&lt;insert QKEY or fetch live from secret store&gt;</pre>
+    <p>In default zero-retention mode (<code>GATEWAY_RETAIN_FILES=false</code>), <code>GATEWAY_CLEAN_DIR</code> and <code>GATEWAY_QUARANTINE_DIR</code> stay empty and <code>GATEWAY_AREA_MODE</code> must remain <code>area1_refuse</code>. Opt into <code>GATEWAY_RETAIN_FILES=true</code> if you need <code>area5_cdr</code>, background sandbox detonation, <code>GET /api/clean/&lt;ref&gt;</code> downloads, or stored-clean <code>rescan</code>.</p>
+    <p>Write <code>/etc/systemd/system/scangate.service</code> (<code>0644</code>) and start it:</p>
+    <pre>[Unit]
+Description=scangate Upload Malware Gateway
+After=network.target clamav-daemon.service
+Wants=clamav-daemon.service
+
+[Service]
+Type=simple
+User=scangate
+Group=clamav
+EnvironmentFile=/etc/scangate/scangate.env
+ExecStart=/usr/local/bin/scangate serve
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/scangate /run/clamav
+
+[Install]
+WantedBy=multi-user.target</pre>
+    <pre>sudo systemctl daemon-reload
+sudo systemctl enable --now scangate
+sudo systemctl is-active --quiet scangate</pre>
+  </section>
+
+  <section class="card">
+    <h2>Step 5 &amp; Step 6: Verification Checks &amp; Node.js Wiring</h2>
+    <pre>set -a && source /etc/scangate/scangate.env && set +a
+# 1. Health check (HTTP 200 ok)
+curl -fsS -H "Authorization: Bearer $GATEWAY_API_KEY" http://127.0.0.1:5125/v1/health
+# 2. Unauthenticated check (must return HTTP 401)
+test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5125/v1/health)" = "401"
+# 3. Clean raw scan (under default zero retention: returns result, scan_id, sha256 from OriginalSHA256; storage_ref omitted)
+curl -fsS -X POST http://127.0.0.1:5125/v1/scan \
+  -H "Authorization: Bearer $GATEWAY_API_KEY" \
+  -H "Content-Type: application/octet-stream" \
+  -H "X-Filename: smoke-ok.html" \
+  --data-binary "&lt;html&gt;&lt;body&gt;&lt;p&gt;ok&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;"
+# 4. Infected test using testapps/.runtime/fixtures/staging/infected/eicar.docx -> expect "result":"infected"
+curl -fsS -X POST http://127.0.0.1:5125/v1/scan \
+  -H "Authorization: Bearer $GATEWAY_API_KEY" \
+  -H "Content-Type: application/octet-stream" \
+  -H "X-Filename: eicar-smoke.docx" \
+  --data-binary @/tmp/eicar-smoke.docx
+# 5. Inspect audit log &amp; confirm zero uploaded files remain on disk under default zero retention
+sudo tail -n 5 /var/lib/scangate/audit/scans.jsonl
+test -z "$(sudo find /var/lib/scangate/clean /var/lib/scangate/quarantine /var/lib/scangate/tmp -type f)"</pre>
+    <p><strong>Node.js backend env vars:</strong> <code>MALWARE_SCANNER_URL=http://127.0.0.1:5125</code> (or <code>https://&lt;scanner-host&gt;</code> behind Nginx/Caddy TLS), <code>MALWARE_SCANNER_TOKEN=&lt;same secret as GATEWAY_API_KEY&gt;</code>, <code>MALWARE_SCANNER_TIMEOUT_MS=30000</code>. Allow uploads ONLY when <code>result === "clean"</code>.</p>
+  </section>
+</main>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("themeToggle");
+    function sync() { btn.textContent = root.getAttribute("data-theme") === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"; }
+    btn.addEventListener("click", function () { root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark"); sync(); });
+    sync();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scangate - Why Files Are Blocked or Marked Infected</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-alt: #edf3f6;
+      --text: #14222c;
+      --muted: #4b5e6b;
+      --border: #cbd5e1;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --ok-bg: #dcf2e6;
+      --ok-text: #065f46;
+      --ok-border: #86cfa8;
+      --warn-bg: #fffbeb;
+      --warn-text: #78350f;
+      --warn-border: #f59e0b;
+      --bad-bg: #fde8e8;
+      --bad-text: #9b1c1c;
+      --bad-border: #f8b4b4;
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --ok-bg: #052e16;
+      --ok-text: #a7f3d0;
+      --ok-border: #34d399;
+      --warn-bg: #2e1a05;
+      --warn-text: #fde68a;
+      --warn-border: #fbbf24;
+      --bad-bg: #3b1219;
+      --bad-text: #fecaca;
+      --bad-border: #f87171;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    main { max-width: 1050px; margin: 0 auto; }
+    header.hero, section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.65rem;
+      margin-bottom: 1.25rem;
+    }
+    header.hero {
+      border-top: 6px solid var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    h1 { margin: 0 0 0.35rem; font-size: 1.6rem; }
+    h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.22rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+    h3 { margin: 0 0 0.35rem; font-size: 1.02rem; }
+    p { margin: 0 0 0.7rem; }
+    p:last-child { margin-bottom: 0; }
+    .subtitle { color: var(--muted); }
+    .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      background: var(--surface-alt);
+    }
+    .box.clean { border-left: 6px solid var(--ok-border); }
+    .box.blocked { border-left: 6px solid var(--warn-border); }
+    .box.infected { border-left: 6px solid var(--bad-border); }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .pill.clean { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .pill.blocked { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .pill.infected { background: var(--bad-bg); color: var(--bad-text); border-color: var(--bad-border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin-top: 0.5rem; }
+    th, td { text-align: left; padding: 0.72rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 700; white-space: nowrap; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface-alt);
+      padding: 0.12rem 0.36rem;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin: 0.6rem 0 0;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div>
+      <h1>Why Files Are Blocked or Marked Infected</h1>
+      <p class="subtitle">Simple plain-English guide to every scan outcome in <code>scangate</code>.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="themeToggle">Switch to Dark Mode</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>1. The 3 Main Answers in Simple Words</h2>
+    <div class="grid-3">
+      <div class="box clean">
+        <h3><span class="pill clean">CLEAN</span> Safe to Keep</h3>
+        <p>No known virus, valid file type, and no hidden scripts or macros. Your application lets the upload continue.</p>
+        <p><strong>API reply:</strong> <code>{"result": "clean", ...}</code></p>
+      </div>
+      <div class="box infected">
+        <h3><span class="pill infected">INFECTED</span> Virus Found</h3>
+        <p>ClamAV matched a known virus or malware signature inside the file. Blocked, isolated in encrypted quarantine, never saved as clean.</p>
+        <p><strong>API reply:</strong> <code>{"result": "infected", "threat": "Win.Test..."}</code></p>
+      </div>
+      <div class="box blocked">
+        <h3><span class="pill blocked">BLOCKED</span> Stopped by Safety Rules</h3>
+        <p>ClamAV may say "no virus", yet the file contains dangerous features (macros, PDF JavaScript, auto-run actions, wrong extension, or too large). Blocked and quarantined.</p>
+        <p><strong>API reply:</strong> <code>{"result": "blocked", "threat": "pdf.openaction"}</code></p>
+      </div>
+    </div>
+    <p style="margin-top: 0.9rem; color: var(--muted);">
+      <strong>Rule of thumb for your application:</strong> Allow an upload <strong>ONLY</strong> when <code>result === "clean"</code>. Both <code>infected</code> and <code>blocked</code> (as well as <code>suspect</code>, <code>error</code>, or timeouts) refuse the upload.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>2. Every Sample Bad File Explained (`Downloads/blocked` &amp; `Downloads/infected`)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Test File</th>
+          <th>Result</th>
+          <th>Why It Is Blocked / Infected (Plain English)</th>
+          <th>Rule / Reason Logged</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>openaction.pdf</code></td>
+          <td><span class="pill blocked">blocked</span></td>
+          <td>Contains an <code>/OpenAction</code> entry inside the PDF. That tells the PDF reader to run a command automatically the instant someone opens the document.</td>
+          <td><code>pdf.openaction</code> (<code>active_content</code>)</td>
+        </tr>
+        <tr>
+          <td><code>js.pdf</code></td>
+          <td><span class="pill blocked">blocked</span></td>
+          <td>Contains embedded JavaScript (<code>/JS</code> / <code>/JavaScript</code>) inside the PDF, which can execute code inside a viewer.</td>
+          <td><code>pdf.js</code> (<code>active_content</code>)</td>
+        </tr>
+        <tr>
+          <td><code>macros.docx</code></td>
+          <td><span class="pill blocked">blocked</span></td>
+          <td>Contains a Word VBA macro program (<code>word/vbaProject.bin</code>). Macros can run system commands when enabled.</td>
+          <td><code>docx_vba_macros</code> (<code>macros</code>)</td>
+        </tr>
+        <tr>
+          <td><code>dde.docx</code></td>
+          <td><span class="pill infected">infected</span> / <span class="pill blocked">blocked</span></td>
+          <td>Contains a Word <code>DDEAUTO</code> field trying to run <code>cmd.exe</code> when opened. ClamAV flags known DDE exploit patterns as malware; inspection also catches <code>docx_dde_field</code>.</td>
+          <td><code>malware</code> / <code>docx_dde_field</code></td>
+        </tr>
+        <tr>
+          <td><code>wrong_type.pdf</code></td>
+          <td><span class="pill blocked">blocked</span></td>
+          <td>Says <code>.pdf</code> in the filename, but inside it is plain text without a real <code>%PDF-</code> header. Disguised/spoofed files are blocked immediately.</td>
+          <td><code>wrong_type</code></td>
+        </tr>
+        <tr>
+          <td><code>empty.pdf</code></td>
+          <td><span class="pill blocked">blocked</span></td>
+          <td>File has <code>0 bytes</code> (completely empty). Empty files cannot pass type verification.</td>
+          <td><code>wrong_type</code></td>
+        </tr>
+        <tr>
+          <td><code>eicar.docx</code></td>
+          <td><span class="pill infected">infected</span></td>
+          <td>Word document carrying the standard harmless EICAR test string. Every antivirus treats EICAR as a test virus so you can verify alerts safely.</td>
+          <td><code>Win.Test.EICAR_HDB-1</code> (<code>malware</code>)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>3. Why <code>openaction.pdf</code> Triggers Even Though It Looks Empty</h2>
+    <p>If you open <code>openaction.pdf</code> in a text editor, line 3 shows why the scanner stopped it:</p>
+    <pre>&lt;&lt; /Type /Catalog /Pages 2 0 R /OpenAction [3 0 R /Fit] &gt;&gt;</pre>
+    <p style="margin-top: 0.7rem;">
+      Even when a document only tries to auto-fit Page 1, the PDF key <code>/OpenAction</code> is one of the primary ways malicious PDFs run scripts automatically upon opening.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Gateway Mode</th>
+          <th>What happens to <code>openaction.pdf</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Default mode (<code>area1_refuse</code>)</strong></td>
+          <td><strong>Blocked cleanly:</strong> Scanner returns <code>{"result":"blocked","threat":"pdf.openaction"}</code> and keeps it out of your app.</td>
+        </tr>
+        <tr>
+          <td><strong>Sanitize / CDR mode (<code>area5_cdr</code>)</strong></td>
+          <td><strong>Stripped &amp; rebuilt:</strong> Scanner removes <code>/OpenAction</code>, locks the original in encrypted quarantine, and returns <code>{"result":"clean"}</code> for the safe rebuilt copy.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>4. Common Reasons Real User Files Get Blocked</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Trigger</th>
+          <th>Meaning</th>
+          <th>Examples</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>wrong_type</code></td>
+          <td>File type is outside the allowlist, empty (0 bytes), or its contents do not match its filename extension.</td>
+          <td><code>.exe</code>, <code>.zip</code>, disguised text renamed <code>report.pdf</code></td>
+        </tr>
+        <tr>
+          <td><code>macros</code> / <code>active_content</code></td>
+          <td>Contains scripts, macros, DDE fields, external entity tags, or auto-run triggers.</td>
+          <td>VBA macros in Word/Excel/PowerPoint, JS in PDF, <code>&lt;script&gt;</code> in SVG, <code>&lt;!ENTITY&gt;</code> in XML</td>
+        </tr>
+        <tr>
+          <td><code>encrypted</code></td>
+          <td>Password-protected or encrypted document that cannot be inspected inside.</td>
+          <td>Password-locked PDF, encrypted archive or Office document</td>
+        </tr>
+        <tr>
+          <td><code>oversize</code></td>
+          <td>File exceeds the <code>100 MiB</code> size limit.</td>
+          <td>Any upload &gt; <code>104,857,600</code> bytes</td>
+        </tr>
+        <tr>
+          <td><code>stale_signatures</code></td>
+          <td>Virus definitions are more than 7 days old (or server timezone is not UTC), so the gateway refuses scans fail-closed.</td>
+          <td>Run <code>TZ=UTC freshclam</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("themeToggle");
+    function sync() {
+      btn.textContent = root.getAttribute("data-theme") === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
+    }
+    btn.addEventListener("click", function () {
+      root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      sync();
+    });
+    sync();
+  })();
+</script>
+</body>
+</html>

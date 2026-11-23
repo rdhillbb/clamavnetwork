@@ -1,0 +1,36 @@
+# Generic nginx server snippet for an internal ClamAV PrivateMirror.
+# Replace the __PLACEHOLDER__ tokens (or render via envsubst) before enabling.
+# Point __MIRROR_LIVE_DIR__ at the `live` subdirectory populated by mirror-sync.sh.
+#
+# In freshclam.conf on scanning hosts:
+#   PrivateMirror http://__MIRROR_SERVER_NAME__:__MIRROR_LISTEN_PORT__/cvd
+#   ScriptedUpdates yes
+#   FIPSCryptoHashLimits yes
+
+server {
+    listen __MIRROR_LISTEN_PORT__;
+    server_name __MIRROR_SERVER_NAME__;
+
+    server_tokens off;
+
+    location /cvd/ {
+        alias __MIRROR_LIVE_DIR__/;
+
+        limit_except GET HEAD {
+            deny all;
+        }
+
+        autoindex off;
+        sendfile on;
+        etag on;
+        if_modified_since exact;
+
+        types {
+            application/octet-stream cvd cld cdiff sign;
+        }
+        default_type application/octet-stream;
+
+        add_header Cache-Control "public, max-age=300, must-revalidate" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+}

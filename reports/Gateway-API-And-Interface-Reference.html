@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClamAV Gateway API &amp; Interface Reference (gRPC, REST, CLI, Web)</title>
+<style>
+:root {
+  --bg: #f4f7f9;
+  --surface: #ffffff;
+  --surface-alt: #edf3f6;
+  --fg: #14222c;
+  --muted: #4a5e6b;
+  --line: #cbd7df;
+  --accent: #0b6e8a;
+  --accent-soft: #dff1f6;
+  --green: #17703f;   --green-bg: #dcf2e6;   --green-bd: #7bc79d;
+  --blue: #1858a8;    --blue-bg: #dfecfc;    --blue-bd: #8cb8f2;
+  --amber: #855500;   --amber-bg: #fceed1;   --amber-bd: #e5be73;
+  --red: #a3261d;     --red-bg: #fde6e2;     --red-bd: #e89b8f;
+  --purple: #58388a;  --purple-bg: #eee6fa;  --purple-bd: #bba2e6;
+  --font: system-ui, -apple-system, Verdana, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+:root[data-theme="dark"] {
+  --bg: #0f181e;
+  --surface: #17242c;
+  --surface-alt: #1e2f39;
+  --fg: #e7eef2;
+  --muted: #9eb0bc;
+  --line: #2b3e49;
+  --accent: #5ac2df;
+  --accent-soft: #163642;
+  --green: #72d6a0;   --green-bg: #153827;   --green-bd: #2c6e4d;
+  --blue: #8ebef7;    --blue-bg: #183150;    --blue-bd: #335f96;
+  --amber: #f2c56b;   --amber-bg: #3b2d10;   --amber-bd: #785b1e;
+  --red: #f59d8e;     --red-bg: #421e19;     --red-bd: #873d32;
+  --purple: #c8aff0;  --purple-bg: #2b1f42;  --purple-bd: #5b4387;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f181e;
+    --surface: #17242c;
+    --surface-alt: #1e2f39;
+    --fg: #e7eef2;
+    --muted: #9eb0bc;
+    --line: #2b3e49;
+    --accent: #5ac2df;
+    --accent-soft: #163642;
+    --green: #72d6a0;   --green-bg: #153827;   --green-bd: #2c6e4d;
+    --blue: #8ebef7;    --blue-bg: #183150;    --blue-bd: #335f96;
+    --amber: #f2c56b;   --amber-bg: #3b2d10;   --amber-bd: #785b1e;
+    --red: #f59d8e;     --red-bg: #421e19;     --red-bd: #873d32;
+    --purple: #c8aff0;  --purple-bg: #2b1f42;  --purple-bd: #5b4387;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.65;
+  padding: 28px 18px 72px;
+}
+main {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 24px;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.25; }
+h2 { margin: 0 0 12px; font-size: 19px; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+h3 { margin: 14px 0 8px; font-size: 16px; }
+p { margin: 0 0 10px; }
+ul { margin: 6px 0 10px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+.sub { color: var(--muted); font-size: 14.5px; margin: 0; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.nav a {
+  text-decoration: none;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+.pill.get { background: var(--green-bg); color: var(--green); border-color: var(--green-bd); font-family: var(--mono); }
+.pill.post { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); font-family: var(--mono); }
+.pill.rpc { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-bd); font-family: var(--mono); }
+.pill.warn { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+.pill.bad { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); }
+.btn {
+  background: var(--surface-alt);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  background: var(--surface-alt);
+  font-weight: 700;
+  font-size: 13.5px;
+}
+code, pre {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+code {
+  background: var(--surface-alt);
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+pre {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  margin: 8px 0 0;
+  line-height: 1.48;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 16px;
+  margin-top: 10px;
+}
+.subcard {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 15px 17px;
+}
+.callout {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  border-left: 5px solid var(--accent);
+  background: var(--surface-alt);
+  font-size: 14.5px;
+}
+.callout.warn {
+  border-left-color: var(--amber);
+  background: var(--amber-bg);
+}
+</style>
+</head>
+<body>
+<main>
+
+  <section class="card">
+    <div class="header">
+      <div>
+        <h1>ClamAV Gateway API &amp; Interface Reference (gRPC, REST, CLI, Web)</h1>
+        <p class="sub">Synced with <code>gateway/docs/API-AND-INTERFACE-GUIDE.md</code>, <code>gateway/internal/api/http.go</code>, and <code>gateway/proto/scangate.proto</code> (2026-11-20, zero uploaded-file retention).</p>
+        <div class="nav">
+          <a href="#results">1. gRPC &amp; REST Result Examples</a>
+          <a href="#rules">2. Rules, Reasons &amp; Auth</a>
+          <a href="#rest">3. REST HTTP API</a>
+          <a href="#grpc">4. gRPC Service</a>
+          <a href="#schemas">5. Full JSON Schemas</a>
+          <a href="#cli">6. CLI &amp; Env</a>
+          <a href="#web">7. Web Console</a>
+        </div>
+      </div>
+      <button id="themeToggle" class="btn" type="button">Light / Dark</button>
+    </div>
+    <div class="callout">
+      <strong>Current Release Scope (All Live on <code>HEAD</code>):</strong>
+      (1) <strong>14 Allowed Formats:</strong> Content-verified <code>pdf</code>, <code>docx</code>, <code>xlsx</code>, <code>pptx</code>, <code>doc</code>, <code>xls</code>, <code>ppt</code>, <code>html</code>, <code>markdown</code>, <code>txt</code>, <code>xml</code>, <code>svg</code>, <code>jpeg</code>, and <code>png</code> (with extension-spoof refusal via <code>ValidateClaimedExtension</code> and pure-Go inspectors for OOXML/OLE2/XML/SVG/TXT).
+      (2) <strong>Consistent Results Across gRPC &amp; REST:</strong> Both <code>POST /api/scan</code> + gRPC <code>ScanStream</code> and <code>POST /v1/scan</code> return explicit <code>reason</code> + <code>detail</code> on blocked/error scans and malware signature names (<code>threat</code> / <code>threat_rule</code>) on infected scans.
+      (3) <strong>Default Zero Uploaded-File Retention (<code>scangate serve</code>):</strong> <code>scangate serve</code> defaults to <code>--retain-files=false</code> (<code>GATEWAY_RETAIN_FILES=false</code>), deleting every temp copy immediately so <code>clean/</code> and <code>quarantine/</code> stay empty while audit metadata remains logged (<code>storage_ref</code>, <code>quarantine_ref</code>, and <code>delivered_sha256</code> empty; <code>POST /v1/scan</code> clean omits <code>storage_ref</code>). Pass <code>--retain-files</code> / <code>GATEWAY_RETAIN_FILES=true</code> to opt into storage, <code>area5_cdr</code>, background sandbox, <code>/api/clean/{key}</code>, and stored <code>rescan</code>.
+    </div>
+  </section>
+
+  <section class="card" id="results">
+    <h2>1. Scan Results Side by Side: gRPC vs REST (`/api/scan` vs `/v1/scan`)</h2>
+    <p>Important: A blocked or infected file still returns HTTP <code>200 OK</code> on <code>POST /api/scan</code> and <code>POST /v1/scan</code> (and normal return on gRPC <code>ScanStream</code> / <code>ScanPath</code>). Your app must inspect the result payload and release files ONLY when clean.</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 18%;">Interface</th>
+          <th style="width: 24%;">Clean Release</th>
+          <th style="width: 29%;">Blocked (Example: <code>openaction.pdf</code>)</th>
+          <th style="width: 29%;">Infected (Example: <code>eicar.docx</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <strong>gRPC</strong><br>
+            <code>ScanStream</code><br>
+            <code>ScanPath</code><br>
+            <span class="sub">Port <code>5126</code></span>
+          </td>
+          <td>
+            <code>"verdict": "CLEAN"</code><br>
+            <code>"reason": ""</code><br>
+            <code>"threat_rule": ""</code><br>
+            <code>"storage_ref": ""</code> <span class="sub">(empty in default zero retention; <code>"scans/..."</code> with <code>--retain-files</code>)</span>
+          </td>
+          <td>
+            <code>"verdict": "BLOCKED"</code><br>
+            <code>"reason": "active_content"</code><br>
+            <code>"detail": "PDF contains active content /OpenAction"</code><br>
+            <code>"quarantine_ref": ""</code> <span class="sub">(empty in zero retention; <code>"quarantine/..."</code> with <code>--retain-files</code>)</span>
+          </td>
+          <td>
+            <code>"verdict": "INFECTED"</code><br>
+            <code>"reason": "malware"</code><br>
+            <code>"threat_rule": "Eicar-Signature"</code><br>
+            <code>"quarantine_ref": ""</code> <span class="sub">(empty in zero retention; <code>"quarantine/..."</code> with <code>--retain-files</code>)</span>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Canonical REST</strong><br>
+            <code>POST /api/scan</code><br>
+            <code>POST /api/scan-path</code><br>
+            <span class="sub">Port <code>5125</code></span>
+          </td>
+          <td>Exact same <code>ScanResult</code> JSON as gRPC above.</td>
+          <td>Exact same <code>ScanResult</code> JSON as gRPC above (inspect <code>verdict</code>, <code>reason</code>, <code>detail</code>).</td>
+          <td>Exact same <code>ScanResult</code> JSON as gRPC above (<code>threat_rule</code> names the signature found).</td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Raw Binary REST</strong><br>
+            <code>POST /v1/scan</code><br>
+            <span class="sub">Port <code>5125</code></span>
+          </td>
+          <td>
+            <code>"result": "clean"</code><br>
+            <code>"scan_id": "scan-..."</code><br>
+            <code>"sha256": "&lt;64-hex&gt;"</code><br>
+            <span class="sub">(<code>storage_ref</code> omitted in default zero retention; added with <code>--retain-files</code>)</span>
+          </td>
+          <td>
+            <code>"result": "blocked"</code><br>
+            <code>"reason": "active_content"</code><br>
+            <code>"detail": "pdf active content detected: /OpenAction"</code><br>
+            <code>"threat": "pdf_open_action"</code><br>
+            <code>"scan_id": "scan-..."</code>
+          </td>
+          <td>
+            <code>"result": "infected"</code><br>
+            <code>"reason": "malware"</code><br>
+            <code>"detail": "clamd detected Win.Test.EICAR_HDB-1"</code><br>
+            <code>"threat": "Win.Test.EICAR_HDB-1"</code><br>
+            <code>"scan_id": "scan-..."</code>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="subcard">
+        <h3>gRPC &amp; REST `/api/scan` Example: `BLOCKED` (`openaction.pdf`)</h3>
+<pre>{
+  "scan_id": "scan-7a91c0...",
+  "timestamp": "2026-11-20T10:00:00Z",
+  "tenant": "default",
+  "input_name": "openaction.pdf",
+  "file_type": "pdf",
+  "size_bytes": 412,
+  "verdict": "BLOCKED",
+  "reason": "active_content",
+  "threat_rule": "",
+  "storage_ref": "",
+  "quarantine_ref": "",
+  "detail": "pdf active content detected: /OpenAction"
+}
+// With --retain-files: "quarantine_ref": "quarantine/default/scan-7a91c0....enc"</pre>
+      </div>
+      <div class="subcard">
+        <h3>gRPC &amp; REST `/api/scan` Example: `INFECTED` (`eicar.docx`)</h3>
+<pre>{
+  "scan_id": "scan-9b42e1...",
+  "timestamp": "2026-11-20T10:01:00Z",
+  "tenant": "default",
+  "input_name": "eicar.docx",
+  "file_type": "docx",
+  "size_bytes": 1620,
+  "verdict": "INFECTED",
+  "reason": "malware",
+  "threat_rule": "Eicar-Signature",
+  "engine_versions": [
+    { "engine": "clamd", "version": "ClamAV 1.5.4", "verdict": "INFECTED" }
+  ],
+  "storage_ref": "",
+  "quarantine_ref": "",
+  "detail": "clamd detected Eicar-Signature"
+}
+// With --retain-files: "quarantine_ref": "quarantine/default/scan-9b42e1....enc"</pre>
+      </div>
+      <div class="subcard">
+        <h3>gRPC &amp; REST `/api/scan` Example: `CLEAN`</h3>
+<pre>{
+  "scan_id": "scan-0123456789abcdef",
+  "timestamp": "2026-11-20T10:02:00Z",
+  "tenant": "tenant-alpha",
+  "input_name": "report.pdf",
+  "file_type": "pdf",
+  "size_bytes": 1024,
+  "original_sha256": "&lt;64-hex&gt;",
+  "delivered_sha256": "",
+  "verdict": "CLEAN",
+  "reason": "",
+  "threat_rule": "",
+  "storage_ref": "",
+  "quarantine_ref": "",
+  "detail": ""
+}
+// With --retain-files: "delivered_sha256": "&lt;64-hex&gt;",
+// "storage_ref": "scans/tenant-alpha/scan-0123456789abcdef"</pre>
+      </div>
+      <div class="subcard">
+        <h3>Raw REST `POST /v1/scan` Examples (Live Response)</h3>
+<pre>// CLEAN (200 OK, default zero retention - sha256 from OriginalSHA256; storage_ref omitted)
+{
+  "result": "clean",
+  "scan_id": "scan-0123456789abcdef",
+  "sha256": "&lt;64-hex&gt;"
+}
+// With --retain-files: also includes "storage_ref": "scans/default/scan-0123456789abcdef"
+
+// BLOCKED (e.g. openaction.pdf - 200 OK)
+{
+  "result": "blocked",
+  "reason": "active_content",
+  "detail": "pdf active content detected: /OpenAction",
+  "threat": "pdf_open_action",
+  "scan_id": "scan-7a91c0..."
+}
+
+// INFECTED (200 OK)
+{
+  "result": "infected",
+  "reason": "malware",
+  "detail": "clamd detected Win.Test.EICAR_HDB-1",
+  "threat": "Win.Test.EICAR_HDB-1",
+  "scan_id": "scan-9b42e1..."
+}
+
+// ERROR on stale signatures / down engine (200 OK)
+{
+  "result": "error",
+  "reason": "stale_signatures",
+  "detail": "clamd signatures expired",
+  "threat": "clamd signatures expired",
+  "scan_id": "scan-f102a8..."
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="rules">
+    <h2>2. Core Controls, Verdicts, Reasons &amp; Auth</h2>
+    <div class="grid-2">
+      <div class="subcard">
+        <h3>5 Canonical Verdicts &amp; 10 Non-Clean Reasons</h3>
+        <p><strong>Verdicts:</strong> <code>CLEAN</code>, <code>BLOCKED</code>, <code>INFECTED</code>, <code>SUSPECT</code>, <code>ERROR</code></p>
+        <table>
+          <thead><tr><th>Reason Code</th><th>Why It Fires</th></tr></thead>
+          <tbody>
+            <tr><td><code>malware</code></td><td>ClamAV or Engine 2 matched a malware signature (<code>threat_rule</code> set).</td></tr>
+            <tr><td><code>active_content</code></td><td>PDF JS/<code>/OpenAction</code>/<code>/AA</code>/<code>/Launch</code>/<code>/XFA</code>/embedded files or DOCX OLE/ActiveX/external links/<code>altChunk</code>/DDE.</td></tr>
+            <tr><td><code>macros</code></td><td>VBA macros (e.g., <code>vbaProject.bin</code> in Office documents).</td></tr>
+            <tr><td><code>encrypted</code></td><td>Password-protected or encrypted file that engines cannot inspect.</td></tr>
+            <tr><td><code>wrong_type</code></td><td>0-byte file, disallowed format, binary NULs, or spoofed extension.</td></tr>
+            <tr><td><code>oversize</code></td><td>File &gt; 100 MiB (or multipart &gt; 101 MiB, or batch &gt; 500 MiB / 100 files).</td></tr>
+            <tr><td><code>stale_signatures</code></td><td>Signature database is older than 7 days (fail-closed refusal).</td></tr>
+            <tr><td><code>path_rejected</code></td><td><code>..</code>, symlink escape outside <code>SCAN_STAGING_ROOT</code>, or blocked download path.</td></tr>
+            <tr><td><code>unrebuildable</code></td><td>Corrupt PDF/DOCX that cannot be safely inspected or CDR-rebuilt.</td></tr>
+            <tr><td><code>scanner_error</code></td><td>Daemon unreachable, timeout, or storage/audit failure (rolled back).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="subcard">
+        <h3>Allowed Formats (14), Inspection, Safety Modes &amp; Auth</h3>
+        <ul>
+          <li><strong>14 Allowed Formats (byte-verified):</strong> <code>pdf</code>, <code>docx</code>, <code>xlsx</code>, <code>pptx</code>, <code>doc</code>, <code>xls</code>, <code>ppt</code>, <code>html</code>, <code>markdown</code>, <code>txt</code>, <code>xml</code>, <code>svg</code>, <code>jpeg</code>, <code>png</code> (up to <code>100 MiB</code>). Trailing dots/spaces on filenames are trimmed; spoofed extensions block as <code>wrong_type</code> with detected <code>file_type</code>.</li>
+          <li><strong>SVG vs HTML Rule:</strong> Root <code>&lt;svg&gt;</code> classifies as <code>svg</code> (HTML with inline <code>&lt;svg&gt;</code> stays <code>html</code>; prefixed <code>&lt;svg:svg&gt;</code> classifies <code>xml</code>). XML blocks any <code>&lt;!DOCTYPE</code>/<code>&lt;!ENTITY</code>; SVG blocks <code>&lt;!DOCTYPE</code>/<code>&lt;!ENTITY</code>, <code>&lt;script&gt;</code>, <code>&lt;foreignObject&gt;</code>, <code>on*</code> handlers, and dangerous URIs; <code>html</code>, <code>markdown</code>, <code>txt</code>, <code>xml</code>, <code>svg</code> downloads always set <code>Content-Disposition: attachment</code> + <code>nosniff</code>.</li>
+          <li><strong>JPEG / PNG under Zero Retention:</strong> Dimensions are validated (<code>&lt;= 10,000 px</code> per side, <code>&lt;= 40 MP</code>) and pixels are re-encoded. Under default zero retention (<code>scangate serve</code>), <code>CLEAN</code> for JPEG/PNG means "scanned and inspected": the re-encoded copy is discarded, so the caller retains its original image bytes rather than downloading a sanitized copy.</li>
+          <li><strong>Area Modes (<code>GATEWAY_AREA_MODE</code>):</strong> <code>area1_refuse</code> (default fail-closed block on active content/macros) or <code>area5_cdr</code> (rebuilds PDF/DOCX clean while sealing original in encrypted <code>quarantine_ref</code>; requires <code>--retain-files</code> / <code>GATEWAY_RETAIN_FILES=true</code> on <code>scangate serve</code> and fails closed at startup without it).</li>
+          <li><strong>Dual Engine &amp; Sandbox:</strong> <code>MultiEngine</code> votes fail-closed (<code>INFECTED &gt; BLOCKED &gt; ERROR &gt; SUSPECT &gt; CLEAN</code>). Configured sandboxes (<code>--sandbox-url</code> / <code>--sandbox-unix-socket</code>) require <code>--retain-files</code> / <code>GATEWAY_RETAIN_FILES=true</code> on <code>scangate serve</code> (startup fails closed without it) and queue <code>SUSPECT</code> files in <code>sandbox_jobs</code> (<code>sbx-...</code>).</li>
+          <li><strong>Bearer Auth, Quarantine Key &amp; Tenant Rule:</strong> Loopback allows empty <code>GATEWAY_API_KEY</code>; non-loopback requires <code>GATEWAY_API_KEY</code>. <code>GATEWAY_QUARANTINE_KEY</code> is required <strong>only</strong> for non-loopback <code>serve</code> with <code>--retain-files</code> / <code>GATEWAY_RETAIN_FILES=true</code> (loopback retained <code>serve</code> uses an ephemeral key; under zero retention an unset key is allowed, while a set-but-malformed key still fails startup). Tenant must be <code>1..64</code> ASCII bytes matching <code>[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}</code> without <code>..</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="rest">
+    <h2>3. REST HTTP API Reference (`http://127.0.0.1:5125`)</h2>
+    <p>All requests pass through <code>WrapRawPathGuard</code> before routing so traversal tokens on <code>/api/clean/</code> and <code>/api/sandbox/jobs/</code> are stopped before path normalization.</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">Method &amp; Route</th>
+          <th style="width: 30%;">Request Format</th>
+          <th style="width: 24%;">Success Response</th>
+          <th style="width: 22%;">Error Codes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill get">GET</span> <code>/api/status</code></td>
+          <td>No body. Bearer header if <code>RequiresAuth()</code>.</td>
+          <td><code>200 OK</code> <code>StatusResponse</code> (includes per-engine <code>engines[]</code> when MultiEngine active).</td>
+          <td><code>503</code> unreachable or sigs &gt;7d; <code>401</code> auth; <code>405</code> method</td>
+        </tr>
+        <tr>
+          <td><span class="pill post">POST</span> <code>/api/scan</code></td>
+          <td><code>multipart/form-data</code>: <code>tenant</code> + <code>file</code> (&lt;=100 MiB file, &lt;=101 MiB body).</td>
+          <td><code>200 OK</code> full <code>ScanResult</code> (inspect <code>verdict</code>, <code>reason</code>, <code>threat_rule</code>, <code>detail</code>).</td>
+          <td><code>400</code> bad tenant/form; <code>401</code> auth; <code>413</code> &gt;101 MiB (<code>oversize</code>); <code>503</code></td>
+        </tr>
+        <tr>
+          <td><span class="pill post">POST</span> <code>/api/scan-path</code></td>
+          <td><code>application/json</code> (strict): <code>{"tenant":"default","path":"rel/path"}</code></td>
+          <td><code>200 OK</code> <code>BatchResult</code> with counts and per-file <code>results[]</code>.</td>
+          <td><code>400</code> bad JSON/path/tenant; <code>401</code> auth; <code>413</code> &gt;1 MiB; <code>503</code></td>
+        </tr>
+        <tr>
+          <td><span class="pill get">GET</span> <code>/api/scans</code></td>
+          <td><code>?limit=1..1000</code> (default 100), optional <code>&amp;tenant=...</code></td>
+          <td><code>200 OK</code> <code>{"scans": [...], "count": N}</code></td>
+          <td><code>400</code> bad limit/tenant; <code>401</code> auth; <code>500</code>/<code>503</code></td>
+        </tr>
+        <tr>
+          <td><span class="pill post">POST</span> <code>/api/rescan</code></td>
+          <td>Optional JSON (<code>{}</code> = all clean): <code>{"prefix":"...","tenant":"..."}</code></td>
+          <td><code>200 OK</code> <code>RescanSummary</code> with <code>late_hits</code> and <code>incidents[]</code> (0-object no-op under default zero retention when ready).</td>
+          <td><code>400</code> bad input; <code>401</code>; <code>413</code>; <code>500</code>; <code>503</code> engine/stale</td>
+        </tr>
+        <tr>
+          <td><span class="pill get">GET</span> <code>/api/incidents</code></td>
+          <td><code>?limit=1..1000</code>, optional <code>&amp;tenant=...</code></td>
+          <td><code>200 OK</code> <code>{"incidents": [...], "count": N}</code></td>
+          <td><code>400</code>; <code>401</code>; <code>500</code>; <code>503</code> missing store</td>
+        </tr>
+        <tr>
+          <td><span class="pill get">GET</span> <code>/api/sandbox/jobs</code></td>
+          <td><code>?limit=1..1000</code>, optional <code>&amp;tenant=...&amp;status=...</code></td>
+          <td><code>200 OK</code> <code>{"jobs": [...], "count": N}</code></td>
+          <td><code>400</code>; <code>401</code>; <code>500</code>; <code>503</code> missing store</td>
+        </tr>
+        <tr>
+          <td><span class="pill get">GET</span> <code>/api/sandbox/jobs/{id}</code></td>
+          <td><code>{id}</code> regex <code>[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}</code></td>
+          <td><code>200 OK</code> <code>SandboxJob</code></td>
+          <td><code>400</code> traversal/bad ID; <code>401</code>; <code>404</code> not found; <code>503</code></td>
+        </tr>
+        <tr>
+          <td><span class="pill get">GET</span> <code>/api/clean/{key}</code></td>
+          <td><code>{key}</code> = exact <code>storage_ref</code> from a <code>CLEAN</code> scan (opt-in <code>--retain-files</code> only).</td>
+          <td><code>200 OK</code> raw bytes, <code>Content-Disposition: attachment</code>, <code>nosniff</code>, <code>no-store</code>. Under default zero retention, returns <code>404 Not Found</code>.</td>
+          <td><code>403</code> <code>path_rejected</code> (<code>..</code>, <code>quarantine/</code>, <code>.enc</code>); <code>404</code>; <code>401</code></td>
+        </tr>
+        <tr>
+          <td><span class="pill post">POST</span> <code>/v1/scan</code></td>
+          <td>Raw binary body (&lt;=100 MiB; rejects <code>multipart/*</code>). Headers: optional <code>X-Filename</code>, <code>X-Tenant</code>, Bearer auth.</td>
+          <td><code>200 OK</code> <code>RawScanResponse</code> (default zero-retention <code>clean</code> includes <code>result</code>, <code>scan_id</code>, <code>sha256</code> from <code>OriginalSHA256</code> with <code>storage_ref</code> omitted; opt-in <code>--retain-files</code> adds <code>storage_ref</code>; non-clean includes <code>reason</code>, <code>detail</code>, <code>threat</code>, <code>scan_id</code>).</td>
+          <td><code>400</code> <code>multipart/*</code> or bad header; <code>401</code> auth; <code>405</code>; <code>503</code></td>
+        </tr>
+        <tr>
+          <td><span class="pill get">GET</span> <code>/v1/health</code></td>
+          <td>No body. Bearer header if <code>RequiresAuth()</code>.</td>
+          <td><code>200 OK</code> <code>{"status":"ok","signatures_updated":"...Z"}</code></td>
+          <td><code>503</code> <code>{"status":"unhealthy","signatures_updated":"...","detail":"..."}</code>; <code>401</code>; <code>405</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card" id="grpc">
+    <h2>4. gRPC Service Reference (`127.0.0.1:5126`, `/scangate.v1.ScanGateway`)</h2>
+    <p>Defined in <code>gateway/proto/scangate.proto</code>. Uses registered JSON <code>encoding.Codec</code> (<code>application/grpc+json</code>) so callers pass <code>grpc.CallContentSubtype("json")</code> and receive <strong>exact 1:1 field alignment with REST</strong> (<code>ScanStream</code> == <code>POST /api/scan</code>, <code>ScanPath</code> == <code>POST /api/scan-path</code>, <code>Status</code> == <code>GET /api/status</code>) without needing <code>protoc-gen-go</code>. Max receive frame is <code>16 MiB</code>.</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">RPC Method</th>
+          <th style="width: 24%;">Aligned REST Route</th>
+          <th style="width: 24%;">Request Format</th>
+          <th style="width: 28%;">Result Payload &amp; Error Behavior</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill rpc">STREAM</span> <code>ScanStream</code><br><code>(stream ScanChunk)</code></td>
+          <td><code>POST /api/scan</code></td>
+          <td>First chunk requires <code>tenant</code> + <code>filename</code> (defaults <code>"upload"</code>) + initial <code>data</code> (&lt;=64 KiB chunks recommended; at least 1 chunk even for 0-byte files).</td>
+          <td>Returns full <code>ScanResult</code> JSON (identical to Section 1 examples: <code>verdict</code>, <code>reason</code>, <code>threat_rule</code>, <code>detail</code>; <code>storage_ref</code>, <code>quarantine_ref</code>, and <code>delivered_sha256</code> are empty under default zero retention and populated with <code>--retain-files</code>). <code>InvalidArgument</code> on empty stream or tenant mismatch.</td>
+        </tr>
+        <tr>
+          <td><span class="pill rpc">UNARY</span> <code>ScanPath</code><br><code>(ScanPathRequest)</code></td>
+          <td><code>POST /api/scan-path</code></td>
+          <td><code>{"tenant": "tenant-alpha", "path": "relative/path"}</code> inside <code>SCAN_STAGING_ROOT</code>.</td>
+          <td>Returns <code>BatchResult</code> JSON (identical to REST: counts + per-file <code>results[]</code>, empty storage refs under default zero retention). <code>InvalidArgument</code> on bad tenant/empty path.</td>
+        </tr>
+        <tr>
+          <td><span class="pill rpc">UNARY</span> <code>Status</code><br><code>(StatusRequest)</code></td>
+          <td><code>GET /api/status</code></td>
+          <td><code>{}</code> plus bearer metadata if auth is active.</td>
+          <td>Returns <code>StatusResponse</code> (<code>ready</code>, <code>freshness_level</code>, <code>sig_version</code>, <code>engines[]</code>). <code>Unavailable</code> only if pipeline is nil.</td>
+        </tr>
+        <tr>
+          <td><span class="pill rpc">UNARY</span> <code>RescanClean</code><br><code>(RescanRequest)</code></td>
+          <td><code>POST /api/rescan</code></td>
+          <td><code>{"prefix": "scans/tenant-alpha/", "tenant": "tenant-alpha"}</code> (optional).</td>
+          <td>Returns <code>RescanSummary</code> JSON (identical to REST; 0-object no-op under default zero retention when ready). Errors: <code>InvalidArgument</code>, <code>Unavailable</code> (down/stale), <code>Internal</code>.</td>
+        </tr>
+        <tr>
+          <td><span class="pill rpc">UNARY</span> <code>ListIncidents</code><br><code>(IncidentsRequest)</code></td>
+          <td><code>GET /api/incidents</code></td>
+          <td><code>{"tenant": "tenant-alpha", "limit": 100}</code> (<code>limit</code> 1..1000).</td>
+          <td>Returns <code>IncidentsResponse</code> JSON (<code>incidents[]</code>, <code>count</code>).</td>
+        </tr>
+        <tr>
+          <td><span class="pill rpc">UNARY</span> <code>ListSandboxJobs</code><br><code>(SandboxJobsRequest)</code></td>
+          <td><code>GET /api/sandbox/jobs</code></td>
+          <td><code>{"tenant": "...", "status": "pending", "limit": 100}</code></td>
+          <td>Returns <code>SandboxJobsResponse</code> JSON (<code>jobs[]</code>, <code>count</code>).</td>
+        </tr>
+        <tr>
+          <td><span class="pill rpc">UNARY</span> <code>GetSandboxJob</code><br><code>(SandboxJobRequest)</code></td>
+          <td><code>GET /api/sandbox/jobs/{id}</code></td>
+          <td><code>{"job_id": "sbx-0123456789abcdef"}</code></td>
+          <td>Returns <code>SandboxJob</code> JSON. <code>NotFound</code> if missing; <code>InvalidArgument</code> if bad ID.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card" id="schemas">
+    <h2>5. Full Reference JSON Schemas</h2>
+    <div class="grid-2">
+      <div class="subcard">
+        <h3>`StatusResponse` (`GET /api/status`, gRPC `Status`)</h3>
+<pre>{
+  "ready": true,
+  "engine_version": "clamd:ClamAV 1.5.4, engine2:Engine2 2.1.0",
+  "sig_version": "clamd:27500, engine2:20261117.1",
+  "sig_timestamp": "2026-11-19T00:00:00Z",
+  "sig_age_seconds": 120,
+  "freshness_level": "ok",
+  "detail": "clamd=ready(ok): signatures fresh",
+  "engines": [
+    {
+      "name": "clamd",
+      "ready": true,
+      "engine_version": "ClamAV 1.5.4",
+      "sig_version": "27500",
+      "freshness_level": "ok",
+      "detail": "signatures fresh"
+    }
+  ]
+}</pre>
+      </div>
+      <div class="subcard">
+        <h3>`BatchResult` (`POST /api/scan-path`, gRPC `ScanPath`)</h3>
+<pre>{
+  "batch_id": "batch-0123456789abcdef",
+  "timestamp": "2026-11-19T10:00:00Z",
+  "tenant": "tenant-alpha",
+  "path": "incoming/",
+  "total": 2,
+  "clean": 1,
+  "blocked": 1,
+  "infected": 0,
+  "suspect": 0,
+  "error": 0,
+  "results": [ /* ScanResult items */ ]
+}</pre>
+      </div>
+      <div class="subcard">
+        <h3>`IncidentRecord` (`GET /api/incidents`, `RescanSummary`)</h3>
+<pre>{
+  "incident_id": "inc-0123456789abcdef",
+  "timestamp": "2026-11-19T03:00:00Z",
+  "tenant": "tenant-alpha",
+  "storage_ref": "scans/tenant-alpha/scan-0123456789abcdef",
+  "quarantine_ref": "quarantine/scans/tenant-alpha/scan-0123456789abcdef.enc",
+  "original_sha256": "&lt;64-hex&gt;",
+  "prev_sig_version": "27500",
+  "new_sig_version": "27501",
+  "verdict": "INFECTED",
+  "reason": "malware",
+  "threat_rule": "Example.Signature.Name",
+  "detail": ""
+}</pre>
+      </div>
+      <div class="subcard">
+        <h3>`SandboxJob` (`GET /api/sandbox/jobs/{id}`, gRPC `GetSandboxJob`)</h3>
+<pre>{
+  "job_id": "sbx-0123456789abcdef",
+  "scan_id": "scan-0123456789abcdef",
+  "tenant": "tenant-alpha",
+  "input_name": "review.pdf",
+  "file_type": "pdf",
+  "quarantine_ref": "quarantine/tenant-alpha/scan-0123456789abcdef.enc",
+  "storage_ref": "scans/tenant-alpha/scan-0123456789abcdef",
+  "status": "clean",
+  "verdict": "CLEAN",
+  "reason": "",
+  "threat_rule": "",
+  "detail": "sandbox job sbx-...: cleared by sandbox"
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="cli">
+    <h2>6. CLI Reference (`scangate` Static Binary, `CGO_ENABLED=0`)</h2>
+    <div class="grid-2">
+      <div class="subcard">
+        <h3>Subcommands &amp; Exit Codes</h3>
+        <ul>
+          <li><code>scangate status [--json=true|false]</code>: Exits <code>0</code> if ready, <code>1</code> if unreachable or &gt;7d stale, <code>2</code> bad usage.</li>
+          <li><code>scangate scan [--retain-files=true|false] [--tenant NAME] [--json=true] &lt;path&gt;</code>: Scans staged file/folder in <code>SCAN_STAGING_ROOT</code> (retains by default; pass <code>--retain-files=false</code> for zero retention). Exits <code>0</code> only when all items are <code>CLEAN</code>.</li>
+          <li><code>scangate scan [--retain-files=true|false] [--tenant NAME] [--json=true] --stdin &lt;filename&gt;</code>: Streams stdin without spawning <code>clamscan</code>.</li>
+          <li><code>scangate rescan [--prefix PREFIX] [--tenant NAME] [--json=true]</code>: Re-scans stored clean objects (0-object no-op under zero retention); exits <code>0</code> when <code>errors == 0</code>.</li>
+          <li><code>scangate incidents</code> / <code>scangate false-positive add</code> / <code>scangate sandbox list</code> / <code>scangate sandbox process</code></li>
+          <li><code>scangate lab-eval (--synthetic-smoke | --lab-dir ... --manifest ... --isolated-lab)</code></li>
+          <li><code>scangate serve [--retain-files=false|true] [--http-addr HOST:PORT] [--grpc-addr HOST:PORT] [--area-mode ...]</code>: Defaults to zero uploaded-file retention; <code>gateway/run.sh</code> starts <code>scangate serve</code> in zero-retention mode unless <code>GATEWAY_RETAIN_FILES=true</code> is exported. Exits non-zero at startup if <code>area5_cdr</code> or <code>--sandbox-url</code>/<code>--sandbox-unix-socket</code> is set without <code>--retain-files</code>.</li>
+        </ul>
+      </div>
+      <div class="subcard">
+        <h3>Key Environment Variables</h3>
+        <ul>
+          <li><code>CLAMD_SOCKET</code> (<code>--clamd-socket</code>): Required Unix socket path for primary <code>clamd</code>.</li>
+          <li><code>GATEWAY_HTTP_PORT</code> / <code>GATEWAY_GRPC_PORT</code>: Reserved defaults <code>5125</code> / <code>5126</code>.</li>
+          <li><code>GATEWAY_RETAIN_FILES</code> (<code>--retain-files</code>): <code>false</code> by default on <code>scangate serve</code> (<code>true</code> by default on CLI <code>scangate scan</code>). Required for <code>area5_cdr</code>, background sandbox, <code>/api/clean/{key}</code>, and stored <code>rescan</code>.</li>
+          <li><code>GATEWAY_API_KEY</code>: Optional on <code>127.0.0.1</code> for local testing; required on non-loopback <code>serve</code>.</li>
+          <li><code>GATEWAY_QUARANTINE_KEY</code>: Required <strong>only</strong> for non-loopback <code>serve</code> with <code>--retain-files</code> / <code>GATEWAY_RETAIN_FILES=true</code> (loopback retained <code>serve</code> uses an ephemeral key; under zero retention an unset key is allowed, while a set-but-malformed key still fails startup).</li>
+          <li><code>GATEWAY_AREA_MODE</code>: <code>area1_refuse</code> (default) or <code>area5_cdr</code> (requires <code>--retain-files</code> on <code>serve</code>).</li>
+          <li><code>GATEWAY_ENGINE2_URL</code> / <code>GATEWAY_ENGINE2_UNIX_SOCKET</code> / <code>GATEWAY_SANDBOX_URL</code>: Optional sidecar &amp; sandbox endpoints (sandbox requires <code>--retain-files</code> on <code>serve</code>).</li>
+          <li><code>SCAN_STAGING_ROOT</code>, <code>GATEWAY_TEMP_DIR</code> (deleted immediately after each scan), <code>GATEWAY_CLEAN_DIR</code> &amp; <code>GATEWAY_QUARANTINE_DIR</code> (empty under default zero-retention <code>serve</code>), <code>GATEWAY_AUDIT_DB_PATH</code>, <code>GATEWAY_WORKERS</code> (<code>4</code>), <code>GATEWAY_SCAN_TIMEOUT</code> (<code>30s</code>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="web">
+    <h2>7. Embedded Web Console Interface (`GET http://127.0.0.1:5125/`)</h2>
+    <ul>
+      <li><strong>Self-contained delivery:</strong> Embedded via <code>//go:embed page.html</code>; zero external network URLs with <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Cache-Control: no-store</code>, and strict <code>Content-Security-Policy</code>.</li>
+      <li><strong>Key DOM Hooks:</strong> <code>#tenantId</code>, <code>#apiToken</code> (in-memory only), <code>#refreshStatusBtn</code>, <code>#freshnessBanner</code>, Upload tab (<code>#fileInput</code>, <code>#uploadBtn</code> -&gt; <code>POST /api/scan</code>), Staged Path tab (<code>#stagingPath</code>, <code>#runPathBtn</code> -&gt; <code>POST /api/scan-path</code>), <code>#latestResults</code>, and <code>#recentScans</code>.</li>
+      <li><strong>Authenticated Clean Downloads (Opt-In Retention):</strong> In default zero-retention mode, <code>storage_ref</code> is empty and clean download links are hidden. When <code>GATEWAY_RETAIN_FILES=true</code> is enabled, downloads use same-origin <code>fetch</code> with <code>Authorization: Bearer</code> header and a browser Blob download rather than putting tokens in query URLs.</li>
+    </ul>
+  </section>
+
+</main>
+<script>
+document.getElementById('themeToggle').addEventListener('click', function () {
+  var root = document.documentElement;
+  var cur = root.getAttribute('data-theme');
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var isDark = cur === 'dark' || (!cur && prefersDark);
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+});
+</script>
+</body>
+</html>

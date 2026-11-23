@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="t2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t2">The path of a file: five steps from arrival to verdict</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="299" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="480" y="44" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">The path of a file</text>
+<rect x="30" y="70" width="164" height="160" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+<circle cx="112" cy="100" r="14" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="112" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">1</text>
+<text x="112" y="140" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">File arrives</text>
+<text x="112" y="166" text-anchor="middle" font-size="12" fill="#57606a">gRPC, REST,</text>
+<text x="112" y="185" text-anchor="middle" font-size="12" fill="#57606a">command line</text>
+<text x="112" y="204" text-anchor="middle" font-size="12" fill="#57606a">or web console</text>
+<line x1="196" y1="150" x2="212" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="214" y="70" width="164" height="160" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<circle cx="296" cy="100" r="14" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="296" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">2</text>
+<text x="296" y="140" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">File type check</text>
+<text x="296" y="166" text-anchor="middle" font-size="12" fill="#57606a">14 allowed formats,</text>
+<text x="296" y="185" text-anchor="middle" font-size="12" fill="#57606a">detected from the</text>
+<text x="296" y="204" text-anchor="middle" font-size="12" fill="#57606a">file content.</text>
+<line x1="380" y1="150" x2="396" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="398" y="70" width="164" height="160" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<circle cx="480" cy="100" r="14" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="480" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">3</text>
+<text x="480" y="140" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">Virus scan</text>
+<text x="480" y="166" text-anchor="middle" font-size="12" fill="#57606a">ClamAV (clamd).</text>
+<text x="480" y="185" text-anchor="middle" font-size="12" fill="#57606a">Refused if signatures</text>
+<text x="480" y="204" text-anchor="middle" font-size="12" fill="#57606a">are over 7 days old.</text>
+<line x1="564" y1="150" x2="580" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="582" y="70" width="164" height="160" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<circle cx="664" cy="100" r="14" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="664" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">4</text>
+<text x="664" y="140" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">Active content</text>
+<text x="664" y="166" text-anchor="middle" font-size="12" fill="#57606a">Macros in documents,</text>
+<text x="664" y="185" text-anchor="middle" font-size="12" fill="#57606a">scripts in SVG, unsafe</text>
+<text x="664" y="204" text-anchor="middle" font-size="12" fill="#57606a">XML entities: blocked.</text>
+<line x1="748" y1="150" x2="764" y2="150" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="766" y="70" width="164" height="160" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+<circle cx="848" cy="100" r="14" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="848" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">5</text>
+<text x="848" y="140" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">Verdict</text>
+<text x="848" y="166" text-anchor="middle" font-size="12" fill="#57606a">CLEAN, BLOCKED,</text>
+<text x="848" y="185" text-anchor="middle" font-size="12" fill="#57606a">INFECTED, SUSPECT</text>
+<text x="848" y="204" text-anchor="middle" font-size="12" fill="#57606a">or ERROR, plus a record.</text>
+<text x="480" y="266" text-anchor="middle" font-size="13" fill="#1f2328">scangate does steps 2 and 4 itself and asks clamd for step 3. A file that fails a step stops there.</text>
+</svg>

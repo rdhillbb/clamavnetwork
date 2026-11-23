@@ -1,0 +1,29 @@
+# Local runtime and build output
+.runtime/
+*.log
+*.test
+*.out
+
+# Editor and system files
+.DS_Store
+.idea/
+.vscode/
+
+# Private working files. Never publish these.
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+NOW.md
+BRIEF.md
+KNOWLEDGE-MAP.md
+PORTS.md
+state/
+tasks/
+docs/product/
+docs/tribal/
+research_notes/
+.claude/
+.gemini/
+.agents/
+.codex/
+graft/

@@ -1,0 +1,185 @@
+syntax = "proto3";
+
+package scangate.v1;
+
+option go_package = "gateway/internal/api;api";
+
+// ScanGateway exposes streaming upload scanning, staged path-pointer scanning,
+// stored-clean re-scanning, late-hit incident queries, background sandbox job
+// status inspection, and runtime readiness/signature freshness checks over gRPC.
+//
+// Wire serialization uses the JSON encoding.Codec registered by
+// gateway/internal/api/grpc.go so field names and canonical verdict/reason
+// strings match REST and CLI outputs without requiring protoc codegen.
+//
+// Canonical Verdict strings:
+//   "CLEAN", "BLOCKED", "INFECTED", "SUSPECT", "ERROR"
+//
+// Canonical Reason strings:
+//   "", "malware", "macros", "active_content", "encrypted", "oversize",
+//   "wrong_type", "stale_signatures", "path_rejected", "unrebuildable",
+//   "scanner_error"
+//
+// Canonical SandboxJobStatus strings:
+//   "pending", "running", "clean", "malicious", "blocked", "error"
+service ScanGateway {
+  rpc ScanStream(stream ScanChunk) returns (ScanResponse);
+  rpc ScanPath(ScanPathRequest) returns (BatchScanResponse);
+  rpc Status(StatusRequest) returns (StatusResponse);
+  rpc RescanClean(RescanRequest) returns (RescanSummary);
+  rpc ListIncidents(IncidentsRequest) returns (IncidentsResponse);
+  rpc ListSandboxJobs(SandboxJobsRequest) returns (SandboxJobsResponse);
+  rpc GetSandboxJob(SandboxJobRequest) returns (SandboxJob);
+}
+
+message ScanChunk {
+  string tenant = 1;
+  string filename = 2;
+  bytes data = 3;
+}
+
+message EngineVersion {
+  string engine = 1;
+  string version = 2;
+  string verdict = 3;
+}
+
+message ScanResponse {
+  string scan_id = 1;
+  string timestamp = 2;
+  string tenant = 3;
+  string input_name = 4;
+  string file_type = 5;
+  int64 size_bytes = 6;
+  string original_sha256 = 7;
+  string delivered_sha256 = 8;
+  string verdict = 9;
+  string reason = 10;
+  string threat_rule = 11;
+  repeated EngineVersion engine_versions = 12;
+  repeated string signature_versions = 13;
+  string storage_ref = 14;
+  string quarantine_ref = 15;
+  map<string, string> headers = 16;
+  int64 duration_ms = 17;
+  string detail = 18;
+}
+
+message ScanPathRequest {
+  string tenant = 1;
+  string path = 2;
+}
+
+message BatchScanResponse {
+  string batch_id = 1;
+  string timestamp = 2;
+  string tenant = 3;
+  string path = 4;
+  int32 total = 5;
+  int32 clean = 6;
+  int32 blocked = 7;
+  int32 infected = 8;
+  int32 suspect = 9;
+  int32 error = 10;
+  repeated ScanResponse results = 11;
+}
+
+message StatusRequest {}
+
+message EngineStatus {
+  string name = 1;
+  bool ready = 2;
+  string engine_version = 3;
+  string sig_version = 4;
+  string freshness_level = 5;
+  string detail = 6;
+}
+
+message StatusResponse {
+  bool ready = 1;
+  string engine_version = 2;
+  string sig_version = 3;
+  string sig_timestamp = 4;
+  int64 sig_age_seconds = 5;
+  string freshness_level = 6;
+  string detail = 7;
+  repeated EngineStatus engines = 8;
+}
+
+message RescanRequest {
+  string prefix = 1;
+  string tenant = 2;
+}
+
+message IncidentRecord {
+  string incident_id = 1;
+  string timestamp = 2;
+  string tenant = 3;
+  string storage_ref = 4;
+  string quarantine_ref = 5;
+  string original_sha256 = 6;
+  string prev_sig_version = 7;
+  string new_sig_version = 8;
+  string verdict = 9;
+  string reason = 10;
+  string threat_rule = 11;
+  string detail = 12;
+}
+
+message RescanSummary {
+  string rescan_id = 1;
+  string timestamp = 2;
+  string prefix = 3;
+  string tenant = 4;
+  repeated string sig_versions = 5;
+  int32 scanned = 6;
+  int32 clean = 7;
+  int32 late_hits = 8;
+  int32 errors = 9;
+  repeated IncidentRecord incidents = 10;
+}
+
+message IncidentsRequest {
+  string tenant = 1;
+  int32 limit = 2;
+}
+
+message IncidentsResponse {
+  repeated IncidentRecord incidents = 1;
+  int32 count = 2;
+}
+
+message SandboxJobsRequest {
+  string tenant = 1;
+  string status = 2;
+  int32 limit = 3;
+}
+
+message SandboxJob {
+  string job_id = 1;
+  string scan_id = 2;
+  string tenant = 3;
+  string input_name = 4;
+  string file_type = 5;
+  string quarantine_ref = 6;
+  string storage_ref = 7;
+  string original_sha256 = 8;
+  string delivered_sha256 = 9;
+  string status = 10;
+  string verdict = 11;
+  string reason = 12;
+  string threat_rule = 13;
+  string detail = 14;
+  string created_at = 15;
+  string updated_at = 16;
+  string completed_at = 17;
+}
+
+message SandboxJobsResponse {
+  repeated SandboxJob jobs = 1;
+  int32 count = 2;
+}
+
+message SandboxJobRequest {
+  string job_id = 1;
+}

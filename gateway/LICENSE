@@ -1,0 +1,37 @@
+Copyright 2026 Randolph Hill
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use these files except in compliance with the License.
+You may obtain a copy of the License in the LICENSE file at the root of
+this repository, or at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Separation from ClamAV (GPLv2)
+------------------------------
+The `scangate` gateway communicates with an unmodified ClamAV `clamd` daemon
+strictly as a separate OS process over a local Unix domain socket (or stream
+protocol) and does not link ClamAV C or Rust libraries into the Go binary.
+ClamAV source code and binaries are not part of this repository and remain
+governed by the GNU General Public License Version 2.
+
+Third-Party Go Dependencies
+---------------------------
+Pure-Go dependencies declared in `gateway/go.mod` remain under their respective
+permissive open-source licenses:
+- `github.com/pdfcpu/pdfcpu` (Apache License 2.0)
+- `google.golang.org/grpc` (Apache License 2.0)
+- `modernc.org/sqlite` (BSD 3-Clause License)
+
+Copied Third-Party Source Code
+------------------------------
+Part of `gateway/internal/api/http.go` is adapted from the Go standard library
+(`mime/multipart`, Copyright 2010-2011 The Go Authors) and stays under Go's
+BSD 3-Clause License, not the Apache License above. The exact scope and
+the full license text are in `gateway/THIRD_PARTY_NOTICES.md`.

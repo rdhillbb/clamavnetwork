@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Scan Gate - Web Console</title>
+<style>
+  :root {
+    --bg: #f4f7f9; --panel: #ffffff; --alt: #edf3f6; --fg: #14222c; --muted: #4e616d; --line: #cfd9e0;
+    --accent: #0b6e8a; --accent-soft: #dff1f6;
+    --clean: #17703f; --clean-bg: #dcf2e6;
+    --infected: #b3261e; --infected-bg: #fde6e2;
+    --blocked: #8a5a00; --blocked-bg: #fceed1;
+    --suspect: #58388a; --suspect-bg: #eee6fa;
+    --error: #5a2d82; --error-bg: #f3e8ff;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f181e; --panel: #17242c; --alt: #1e2f39; --fg: #e7eef2; --muted: #9eb0bc; --line: #2b3e49;
+    --accent: #5ac2df; --accent-soft: #163642;
+    --clean: #72d6a0; --clean-bg: #153827;
+    --infected: #f59d8e; --infected-bg: #421e19;
+    --blocked: #f2c56b; --blocked-bg: #3b2d10;
+    --suspect: #c8aff0; --suspect-bg: #2b1f42;
+    --error: #d8b4fe; --error-bg: #2e1a47;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, -apple-system, sans-serif; padding: 24px 16px 64px; }
+  main { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  h2 { margin: 0 0 10px; font-size: 17px; }
+  .sub { color: var(--muted); font-size: 13.5px; margin: 0; }
+  .btn { background: var(--alt); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 13px; font-weight: 600; cursor: pointer; font-size: 13.5px; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+  .stat { background: var(--alt); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .stat b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-bottom: 4px; }
+  .pill.ok { background: var(--clean-bg); color: var(--clean); }
+  .pill.warn { background: var(--blocked-bg); color: var(--blocked); }
+  .pill.err { background: var(--infected-bg); color: var(--infected); }
+  .banner { margin-top: 12px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; }
+  .banner.warn { background: var(--blocked-bg); color: var(--blocked); border-color: var(--blocked); }
+  .banner.critical, .banner.expired, .banner.unreachable { background: var(--infected-bg); color: var(--infected); border-color: var(--infected); }
+  .banner.ok { background: var(--clean-bg); color: var(--clean); border-color: var(--clean); }
+  .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab { background: none; border: 1px solid transparent; color: var(--muted); font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .tab.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .field-row { display: grid; grid-template-columns: 1fr 200px 220px; gap: 12px; margin-bottom: 12px; }
+  .field-row-2 { display: grid; grid-template-columns: 1fr 220px; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .field-row, .field-row-2 { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  input[type="text"], input[type="password"] { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 13.5px/1.4 ui-monospace, monospace; }
+  .drop { display: block; padding: 26px 16px; text-align: center; border: 2px dashed var(--line); border-radius: 10px; background: var(--alt); cursor: pointer; }
+  .drop.dragover { border-color: var(--accent); background: var(--accent-soft); }
+  .result { border: 1px solid var(--line); border-left: 6px solid var(--c, var(--line)); border-radius: 8px; padding: 13px 15px; margin-top: 10px; background: var(--panel); }
+  .result.clean { --c: var(--clean); }
+  .result.blocked { --c: var(--blocked); }
+  .result.infected { --c: var(--infected); }
+  .result.suspect { --c: var(--suspect); }
+  .result.error { --c: var(--error); }
+  .result-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .verdict-tag { font-weight: 800; font-size: 12.5px; padding: 3px 9px; border-radius: 6px; }
+  .clean .verdict-tag { background: var(--clean-bg); color: var(--clean); }
+  .blocked .verdict-tag { background: var(--blocked-bg); color: var(--blocked); }
+  .infected .verdict-tag { background: var(--infected-bg); color: var(--infected); }
+  .suspect .verdict-tag { background: var(--suspect-bg); color: var(--suspect); }
+  .error .verdict-tag { background: var(--error-bg); color: var(--error); }
+  .meta { font-size: 12.5px; color: var(--muted); margin-top: 5px; overflow-wrap: anywhere; }
+  .clean-link { display: inline-block; margin-top: 6px; font-weight: 700; color: var(--accent); text-decoration: underline; }
+  code { font-family: ui-monospace, monospace; font-size: 12px; }
+  .note { font-size: 13px; color: var(--muted); }
+  .error-box { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--infected-bg); color: var(--infected); font-size: 13.5px; font-weight: 600; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .legend-item { font-size: 11.5px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--alt); }
+</style>
+</head>
+<body>
+<main>
+  <section class="card" aria-label="Engine and Signature Status">
+    <div class="topbar">
+      <div>
+        <h1>Document Scan Gate</h1>
+        <p class="sub">Embedded Web console sharing the Go gateway pipeline with CLI, gRPC, and REST</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="refreshStatusBtn" type="button">Refresh Status</button>
+        <button class="btn" id="themeBtn" type="button">Switch light/dark</button>
+      </div>
+    </div>
+
+    <div class="status-grid">
+      <div class="stat">
+        <span class="pill warn" id="engine1Pill">CHECKING</span>
+        <b id="engine1Title">Engine 1: ClamAV (clamd)</b>
+        <span class="sub" id="engine1Sub">Polling /api/status...</span>
+      </div>
+      <div class="stat">
+        <span class="pill warn">AREA 4 SLOT</span>
+        <b>Engine 2: Commercial Slot</b>
+        <span class="sub">Status: pending Area 4 integration</span>
+      </div>
+      <div class="stat">
+        <span class="pill ok">BOUNDARY LOCKED</span>
+        <b>Storage Gate</b>
+        <span class="sub">Confined staging intake (max 100 MiB/file); 7d signature fail-closed gate</span>
+      </div>
+    </div>
+
+    <div class="banner ok" id="freshnessBanner" role="status" aria-live="polite">
+      Checking engine readiness and 7-day signature freshness...
+    </div>
+  </section>
+
+  <section class="card" aria-label="Scan Submission">
+    <div class="field-row-2">
+      <div>
+        <label for="tenantId">Tenant ID (sent as tenant &amp; X-Tenant)</label>
+        <input id="tenantId" type="text" value="default" placeholder="default">
+      </div>
+      <div>
+        <label for="apiToken">Bearer Token (optional, kept in memory only)</label>
+        <input id="apiToken" type="password" autocomplete="off" placeholder="Optional API key">
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" type="button" data-tab="upload">Direct File Upload (POST /api/scan)</button>
+      <button class="tab" type="button" data-tab="path">Scan Staged Path (POST /api/scan-path)</button>
+    </div>
+
+    <div id="tab-upload">
+      <label class="drop" id="dropZone">
+        <input id="fileInput" type="file" multiple style="display:none">
+        <b>Choose files or drop them here</b><br>
+        <span class="sub">Allowed content types: PDF, DOCX, HTML, Markdown, JPEG, PNG (max 100 MiB per file).</span>
+      </label>
+      <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button class="btn primary" id="uploadBtn" type="button">Upload &amp; Scan Selected Files</button>
+        <span class="note" id="selectedFilesNote">No file selected yet.</span>
+      </div>
+    </div>
+
+    <div id="tab-path" hidden>
+      <div class="field-row-2">
+        <div>
+          <label for="stagingPath">File or Directory Pointer (inside SCAN_STAGING_ROOT)</label>
+          <input id="stagingPath" type="text" value="" placeholder="relative/path/to/file-or-dir">
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn primary" id="runPathBtn" type="button" style="width:100%;">Scan Staged Path</button>
+        </div>
+      </div>
+      <p class="note">Path pointers are confined to SCAN_STAGING_ROOT. Escapes, outside symlinks, and non-regular files fail closed.</p>
+    </div>
+
+    <div class="error-box" id="scanError" hidden></div>
+  </section>
+
+  <section class="card" aria-label="Latest Scan Findings">
+    <div class="section-head">
+      <h2>Latest Scan Findings</h2>
+      <span class="note" id="batchSummary"></span>
+    </div>
+    <div id="latestResults">
+      <p class="note">Submit a file upload or staged path to view structured verdict, reason, dual SHA-256 hashes, and storage routing.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Recent Scans">
+    <div class="section-head">
+      <h2>Recent Scans (GET /api/scans)</h2>
+      <button class="btn" id="refreshScansBtn" type="button">Refresh Recent Scans</button>
+    </div>
+    <div class="legend" aria-label="Canonical Verdicts and Refusal Reasons">
+      <span class="legend-item"><code>CLEAN</code></span>
+      <span class="legend-item"><code>BLOCKED</code></span>
+      <span class="legend-item"><code>INFECTED</code></span>
+      <span class="legend-item"><code>SUSPECT</code></span>
+      <span class="legend-item"><code>ERROR</code></span>
+      <span class="legend-item"><code>malware</code></span>
+      <span class="legend-item"><code>macros</code></span>
+      <span class="legend-item"><code>active_content</code></span>
+      <span class="legend-item"><code>encrypted</code></span>
+      <span class="legend-item"><code>oversize</code></span>
+      <span class="legend-item"><code>wrong_type</code></span>
+      <span class="legend-item"><code>stale_signatures</code></span>
+      <span class="legend-item"><code>path_rejected</code></span>
+      <span class="legend-item"><code>unrebuildable</code></span>
+      <span class="legend-item"><code>scanner_error</code></span>
+    </div>
+    <div id="recentScans">
+      <p class="note">Loading recent audit records...</p>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  'use strict';
+
+  const API_STATUS = '/api/status';
+  const API_SCAN = '/api/scan';
+  const API_SCAN_PATH = '/api/scan-path';
+  const API_SCANS = '/api/scans?limit=25';
+  const API_CLEAN_PREFIX = '/api/clean/';
+  const SECONDS_PER_MINUTE = 60;
+  const SECONDS_PER_HOUR = 3600;
+  const SECONDS_PER_DAY = 86400;
+  const DOWNLOAD_URL_LIFETIME_MS = 5000;
+
+  const CLEAN_ZERO_RETENTION_LABEL = 'CLEAN - VERIFIED (NOT STORED)';
+
+  const VERDICT_META = Object.freeze({
+    CLEAN: { cls: 'clean', label: 'CLEAN - ROUTED TO CLEAN OBJECT STORE' },
+    BLOCKED: { cls: 'blocked', label: 'BLOCKED - QUARANTINED BY POLICY' },
+    INFECTED: { cls: 'infected', label: 'INFECTED - QUARANTINED (MALWARE)' },
+    SUSPECT: { cls: 'suspect', label: 'SUSPECT - HELD IN QUARANTINE FOR SANDBOX' },
+    ERROR: { cls: 'error', label: 'ERROR - FAIL CLOSED (NOT STORED)' }
+  });
+
+  const REASON_LABELS = Object.freeze({
+    malware: 'Malware signature detected',
+    macros: 'Office macros detected',
+    active_content: 'Disallowed active content detected',
+    encrypted: 'Encrypted or password-protected archive/document',
+    oversize: 'File or image dimensions exceed gate limit',
+    wrong_type: 'Content type outside 6-type allowlist',
+    stale_signatures: 'Signature database older than 7-day fail-closed limit',
+    path_rejected: 'Staged path rejected by confinement guard',
+    unrebuildable: 'Document cannot be rebuilt safely',
+    scanner_error: 'Scanner or pipeline dependency failed closed'
+  });
+
+  const FRESHNESS_BANNERS = Object.freeze({
+    ok: { cls: 'ok', text: 'READY: Signatures are fresh (within 24h; 7-day fail-closed limit active).' },
+    warn: { cls: 'warn', text: 'WARNING (>24h): Signatures are older than 24 hours. Update signatures before the 7-day fail-closed limit.' },
+    critical: { cls: 'critical', text: 'CRITICAL (>48h): Signatures are older than 48 hours and approaching the 7-day fail-closed expiry.' },
+    expired: { cls: 'expired', text: 'FAIL CLOSED (>7d): Signatures expired past the 7-day limit. Scans are refused with ERROR / stale_signatures.' },
+    unreachable: { cls: 'unreachable', text: 'FAIL CLOSED: Scanner daemon is unreachable. Scans are refused with ERROR / scanner_error.' }
+  });
+
+  let inMemoryBearerToken = '';
+  let selectedFiles = [];
+
+  const el = {
+    themeBtn: document.getElementById('themeBtn'),
+    refreshStatusBtn: document.getElementById('refreshStatusBtn'),
+    refreshScansBtn: document.getElementById('refreshScansBtn'),
+    engine1Pill: document.getElementById('engine1Pill'),
+    engine1Title: document.getElementById('engine1Title'),
+    engine1Sub: document.getElementById('engine1Sub'),
+    freshnessBanner: document.getElementById('freshnessBanner'),
+    tenantId: document.getElementById('tenantId'),
+    apiToken: document.getElementById('apiToken'),
+    dropZone: document.getElementById('dropZone'),
+    fileInput: document.getElementById('fileInput'),
+    uploadBtn: document.getElementById('uploadBtn'),
+    selectedFilesNote: document.getElementById('selectedFilesNote'),
+    stagingPath: document.getElementById('stagingPath'),
+    runPathBtn: document.getElementById('runPathBtn'),
+    scanError: document.getElementById('scanError'),
+    batchSummary: document.getElementById('batchSummary'),
+    latestResults: document.getElementById('latestResults'),
+    recentScans: document.getElementById('recentScans')
+  };
+
+  function getTenant() {
+    const val = (el.tenantId.value || '').trim();
+    return val || 'default';
+  }
+
+  function syncTokenFromInput() {
+    inMemoryBearerToken = (el.apiToken.value || '').trim();
+  }
+
+  function buildHeaders(extra) {
+    syncTokenFromInput();
+    const headers = Object.assign({}, extra || {});
+    headers['X-Tenant'] = getTenant();
+    if (inMemoryBearerToken) {
+      headers['Authorization'] = 'Bearer ' + inMemoryBearerToken;
+    }
+    return headers;
+  }
+
+  function formatAge(seconds) {
+    if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) {
+      return 'unknown';
+    }
+    if (seconds < SECONDS_PER_MINUTE) {
+      return seconds + 's';
+    }
+    if (seconds < SECONDS_PER_HOUR) {
+      return Math.floor(seconds / SECONDS_PER_MINUTE) + 'm';
+    }
+    if (seconds < SECONDS_PER_DAY) {
+      return Math.floor(seconds / SECONDS_PER_HOUR) + 'h ' + Math.floor((seconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE) + 'm';
+    }
+    return Math.floor(seconds / SECONDS_PER_DAY) + 'd ' + Math.floor((seconds % SECONDS_PER_DAY) / SECONDS_PER_HOUR) + 'h';
+  }
+
+  function encodeCleanURL(storageRef) {
+    const cleanSegments = String(storageRef || '')
+      .split('/')
+      .filter((seg) => seg && seg !== '.' && seg !== '..')
+      .map((seg) => encodeURIComponent(seg));
+    return API_CLEAN_PREFIX + cleanSegments.join('/');
+  }
+
+  function showError(msg) {
+    if (!msg) {
+      el.scanError.hidden = true;
+      el.scanError.textContent = '';
+      return;
+    }
+    el.scanError.hidden = false;
+    el.scanError.textContent = msg;
+  }
+
+  function appendMetaLine(parent, labelText, codeText) {
+    const div = document.createElement('div');
+    div.className = 'meta';
+    div.appendChild(document.createTextNode(labelText));
+    if (codeText !== undefined && codeText !== null) {
+      const code = document.createElement('code');
+      code.textContent = codeText;
+      div.appendChild(code);
+    }
+    parent.appendChild(div);
+    return div;
+  }
+
+  function triggerAuthenticatedDownload(url, fallbackName) {
+    fetch(url, { headers: buildHeaders() })
+      .then((resp) => {
+        if (!resp.ok) {
+          throw new Error('Download failed with HTTP ' + resp.status);
+        }
+        return resp.blob();
+      })
+      .then((blob) => {
+        const blobURL = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobURL;
+        link.download = fallbackName || 'artifact';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(blobURL), DOWNLOAD_URL_LIFETIME_MS);
+      })
+      .catch((err) => showError(err.message));
+  }
+
+  function renderScanCard(rec) {
+    const verdict = rec && rec.verdict ? String(rec.verdict) : 'ERROR';
+    const vMeta = VERDICT_META[verdict] || VERDICT_META.ERROR;
+    const card = document.createElement('div');
+    card.className = 'result ' + vMeta.cls;
+
+    const head = document.createElement('div');
+    head.className = 'result-head';
+    const title = document.createElement('strong');
+    title.textContent = (rec && rec.input_name) ? rec.input_name : '(unnamed)';
+    const tag = document.createElement('span');
+    tag.className = 'verdict-tag';
+    const verdictLabel = (verdict === 'CLEAN' && !(rec && rec.storage_ref))
+      ? CLEAN_ZERO_RETENTION_LABEL
+      : vMeta.label;
+    tag.textContent = verdict + ' - ' + verdictLabel;
+    head.appendChild(title);
+    head.appendChild(tag);
+    card.appendChild(head);
+
+    const reasonCode = rec && rec.reason ? String(rec.reason) : '';
+    const reasonText = reasonCode ? (reasonCode + ' (' + (REASON_LABELS[reasonCode] || reasonCode) + ')') : 'none';
+    appendMetaLine(
+      card,
+      'Scan ID: ' + ((rec && rec.scan_id) || '-') +
+      ' | Tenant: ' + ((rec && rec.tenant) || '-') +
+      ' | Type: ' + ((rec && rec.file_type) || '-') +
+      ' | Size: ' + (rec && typeof rec.size_bytes === 'number' ? rec.size_bytes + ' B' : '-') +
+      ' | Duration: ' + (rec && typeof rec.duration_ms === 'number' ? rec.duration_ms + ' ms' : '-')
+    );
+    appendMetaLine(card, 'Reason: ', reasonText);
+
+    if (rec && rec.threat_rule) {
+      appendMetaLine(card, 'Threat / Rule: ', rec.threat_rule);
+    }
+
+    const hashRow = document.createElement('div');
+    hashRow.className = 'meta';
+    hashRow.appendChild(document.createTextNode('Original SHA-256: '));
+    const origCode = document.createElement('code');
+    origCode.textContent = (rec && rec.original_sha256) ? rec.original_sha256 : '(unavailable)';
+    hashRow.appendChild(origCode);
+    hashRow.appendChild(document.createTextNode(' | Delivered SHA-256: '));
+    const delivCode = document.createElement('code');
+    delivCode.textContent = (rec && rec.delivered_sha256) ? rec.delivered_sha256 : '(not delivered)';
+    hashRow.appendChild(delivCode);
+    card.appendChild(hashRow);
+
+    const engines = Array.isArray(rec && rec.engine_versions) && rec.engine_versions.length > 0
+      ? rec.engine_versions.map((e) => (e.engine || 'engine') + ' ' + (e.version || '?') + (e.verdict ? ' [' + e.verdict + ']' : '')).join(', ')
+      : 'unavailable';
+    const sigs = Array.isArray(rec && rec.signature_versions) && rec.signature_versions.length > 0
+      ? rec.signature_versions.join(', ')
+      : 'unavailable';
+    appendMetaLine(card, 'Engines: ' + engines + ' | Signatures: ', sigs);
+
+    if (rec && rec.storage_ref && verdict === 'CLEAN') {
+      const cleanURL = encodeCleanURL(rec.storage_ref);
+      appendMetaLine(card, 'Clean Storage Ref: ', rec.storage_ref);
+      const dl = document.createElement('a');
+      dl.className = 'clean-link';
+      dl.href = cleanURL;
+      dl.setAttribute('download', rec.input_name || 'artifact');
+      dl.textContent = 'Download Clean File (' + cleanURL + ')';
+      dl.addEventListener('click', (evt) => {
+        syncTokenFromInput();
+        if (inMemoryBearerToken) {
+          evt.preventDefault();
+          triggerAuthenticatedDownload(cleanURL, rec.input_name || 'artifact');
+        }
+      });
+      card.appendChild(dl);
+    }
+
+    if (rec && rec.quarantine_ref) {
+      appendMetaLine(card, 'Quarantine Ref (isolated, non-downloadable): ', rec.quarantine_ref);
+    }
+
+    if (rec && rec.detail) {
+      appendMetaLine(card, 'Detail: ', rec.detail);
+    }
+
+    return card;
+  }
+
+  async function parseErrorResponse(resp) {
+    try {
+      const data = await resp.json();
+      if (data && data.error) {
+        return 'HTTP ' + resp.status + ': ' + data.error + (data.reason ? ' (' + data.reason + ')' : '');
+      }
+    } catch (_) {
+      // Fall back to status code message when response is non-JSON.
+    }
+    return 'Request failed with HTTP ' + resp.status;
+  }
+
+  async function refreshStatus() {
+    try {
+      const resp = await fetch(API_STATUS, { headers: buildHeaders() });
+      const data = await resp.json().catch(() => null);
+      if (!data || typeof data.ready !== 'boolean') {
+        el.engine1Pill.className = 'pill err';
+        el.engine1Pill.textContent = 'HTTP ' + resp.status;
+        el.engine1Title.textContent = 'Engine 1: ClamAV (status unknown)';
+        el.engine1Sub.textContent = 'Unable to read /api/status (check bearer token if required)';
+        el.freshnessBanner.className = 'banner unreachable';
+        el.freshnessBanner.textContent = 'Status check failed (HTTP ' + resp.status + ')' +
+          (data && data.error ? ': ' + data.error : '.');
+        return;
+      }
+
+      const level = data.freshness_level || (data.ready ? 'ok' : 'unreachable');
+      const bannerMeta = FRESHNESS_BANNERS[level] || FRESHNESS_BANNERS.unreachable;
+      el.engine1Pill.className = data.ready ? (level === 'ok' ? 'pill ok' : 'pill warn') : 'pill err';
+      el.engine1Pill.textContent = data.ready ? 'READY' : 'NOT READY';
+      el.engine1Title.textContent = 'Engine 1: ClamAV ' + (data.engine_version || 'unavailable');
+      el.engine1Sub.textContent =
+        'Signatures: ' + (data.sig_version || 'none') +
+        ' (age: ' + formatAge(data.sig_age_seconds) +
+        ', level: ' + level +
+        ', fail-closed limit: 7d)' +
+        (data.detail ? ' - ' + data.detail : '');
+
+      el.freshnessBanner.className = 'banner ' + bannerMeta.cls;
+      el.freshnessBanner.textContent = bannerMeta.text;
+    } catch (err) {
+      el.engine1Pill.className = 'pill err';
+      el.engine1Pill.textContent = 'UNREACHABLE';
+      el.engine1Sub.textContent = 'Error polling /api/status: ' + err.message;
+      el.freshnessBanner.className = 'banner unreachable';
+      el.freshnessBanner.textContent = FRESHNESS_BANNERS.unreachable.text;
+    }
+  }
+
+  async function refreshScans() {
+    try {
+      const resp = await fetch(API_SCANS, { headers: buildHeaders() });
+      if (!resp.ok) {
+        el.recentScans.textContent = '';
+        const p = document.createElement('p');
+        p.className = 'note';
+        p.textContent = await parseErrorResponse(resp);
+        el.recentScans.appendChild(p);
+        return;
+      }
+      const data = await resp.json();
+      const scans = Array.isArray(data && data.scans) ? data.scans : [];
+      el.recentScans.textContent = '';
+      if (scans.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'note';
+        p.textContent = 'No audit records recorded yet.';
+        el.recentScans.appendChild(p);
+        return;
+      }
+      scans.forEach((rec) => el.recentScans.appendChild(renderScanCard(rec)));
+    } catch (err) {
+      el.recentScans.textContent = '';
+      const p = document.createElement('p');
+      p.className = 'note';
+      p.textContent = 'Failed to load recent scans: ' + err.message;
+      el.recentScans.appendChild(p);
+    }
+  }
+
+  async function scanSelectedFiles() {
+    showError('');
+    if (!selectedFiles.length) {
+      showError('Select or drop at least one file before scanning.');
+      return;
+    }
+    el.uploadBtn.disabled = true;
+    el.latestResults.textContent = '';
+    el.batchSummary.textContent = 'Scanning ' + selectedFiles.length + ' uploaded file(s)...';
+    try {
+      for (const file of selectedFiles) {
+        const form = new FormData();
+        form.append('tenant', getTenant());
+        form.append('file', file, file.name);
+        const resp = await fetch(API_SCAN, {
+          method: 'POST',
+          headers: buildHeaders(),
+          body: form
+        });
+        if (!resp.ok) {
+          showError(await parseErrorResponse(resp));
+          continue;
+        }
+        const res = await resp.json();
+        el.latestResults.appendChild(renderScanCard(res));
+      }
+      el.batchSummary.textContent = 'Completed ' + selectedFiles.length + ' upload scan(s).';
+      await Promise.all([refreshStatus(), refreshScans()]);
+    } catch (err) {
+      showError('Upload scan failed: ' + err.message);
+    } finally {
+      el.uploadBtn.disabled = false;
+    }
+  }
+
+  async function scanStagedPath() {
+    showError('');
+    const stagedPath = (el.stagingPath.value || '').trim();
+    if (!stagedPath) {
+      showError('Enter a staged file or directory path inside SCAN_STAGING_ROOT.');
+      return;
+    }
+    el.runPathBtn.disabled = true;
+    el.latestResults.textContent = '';
+    el.batchSummary.textContent = 'Scanning staged path...';
+    try {
+      const resp = await fetch(API_SCAN_PATH, {
+        method: 'POST',
+        headers: buildHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ tenant: getTenant(), path: stagedPath })
+      });
+      if (!resp.ok) {
+        showError(await parseErrorResponse(resp));
+        el.batchSummary.textContent = '';
+        return;
+      }
+      const batch = await resp.json();
+      el.batchSummary.textContent =
+        'Batch ' + (batch.batch_id || '-') +
+        ': total=' + (batch.total || 0) +
+        ' clean=' + (batch.clean || 0) +
+        ' blocked=' + (batch.blocked || 0) +
+        ' infected=' + (batch.infected || 0) +
+        ' suspect=' + (batch.suspect || 0) +
+        ' error=' + (batch.error || 0);
+      const results = Array.isArray(batch.results) ? batch.results : [];
+      if (results.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'note';
+        p.textContent = 'Path scan returned zero files.';
+        el.latestResults.appendChild(p);
+      } else {
+        results.forEach((res) => el.latestResults.appendChild(renderScanCard(res)));
+      }
+      await Promise.all([refreshStatus(), refreshScans()]);
+    } catch (err) {
+      showError('Path scan failed: ' + err.message);
+    } finally {
+      el.runPathBtn.disabled = false;
+    }
+  }
+
+  function updateSelectedFiles(fileList) {
+    selectedFiles = Array.from(fileList || []);
+    if (selectedFiles.length === 0) {
+      el.selectedFilesNote.textContent = 'No file selected yet.';
+      return;
+    }
+    el.selectedFilesNote.textContent = selectedFiles.length + ' file(s) selected: ' + selectedFiles.map((f) => f.name).join(', ');
+  }
+
+  el.themeBtn.addEventListener('click', () => {
+    const root = document.documentElement;
+    root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  document.querySelectorAll('.tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const isUpload = btn.dataset.tab === 'upload';
+      document.getElementById('tab-upload').hidden = !isUpload;
+      document.getElementById('tab-path').hidden = isUpload;
+    });
+  });
+
+  el.fileInput.addEventListener('change', (evt) => updateSelectedFiles(evt.target.files));
+  el.dropZone.addEventListener('dragover', (evt) => {
+    evt.preventDefault();
+    el.dropZone.classList.add('dragover');
+  });
+  el.dropZone.addEventListener('dragleave', () => el.dropZone.classList.remove('dragover'));
+  el.dropZone.addEventListener('drop', (evt) => {
+    evt.preventDefault();
+    el.dropZone.classList.remove('dragover');
+    if (evt.dataTransfer && evt.dataTransfer.files) {
+      updateSelectedFiles(evt.dataTransfer.files);
+    }
+  });
+
+  el.uploadBtn.addEventListener('click', scanSelectedFiles);
+  el.runPathBtn.addEventListener('click', scanStagedPath);
+  el.refreshStatusBtn.addEventListener('click', refreshStatus);
+  el.refreshScansBtn.addEventListener('click', refreshScans);
+
+  refreshStatus();
+  refreshScans();
+})();
+</script>
+</body>
+</html>

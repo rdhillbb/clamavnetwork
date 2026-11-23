@@ -1,0 +1,52 @@
+{
+  "manifest_version": "1",
+  "lab_id": "quarterly-lab-example",
+  "samples": [
+    {
+      "id": "example-day0-01",
+      "rel_path": "day0/sample-day0.pdf",
+      "cohort": "day0",
+      "expected_verdict": "BLOCKED",
+      "expected_family": "Synthetic.ActiveContent.PDF.JS",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "id": "example-day1-01",
+      "rel_path": "day1/sample-day1.docx",
+      "cohort": "day1",
+      "expected_verdict": "INFECTED",
+      "expected_family": "Synthetic.Test.Malware.Day1",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "id": "example-day7-01",
+      "rel_path": "day7/sample-day7.pdf",
+      "cohort": "day7",
+      "expected_verdict": "INFECTED",
+      "expected_family": "Synthetic.Test.Malware.Day7",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "id": "example-day30-01",
+      "rel_path": "day30/sample-day30.docx",
+      "cohort": "day30",
+      "expected_verdict": "INFECTED",
+      "expected_family": "Synthetic.Test.Malware.Day30",
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "id": "example-clean-pdf",
+      "rel_path": "clean/benign-report.pdf",
+      "cohort": "clean",
+      "expected_verdict": "CLEAN",
+      "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+      "id": "example-clean-png",
+      "rel_path": "clean/benign-diagram.png",
+      "cohort": "clean",
+      "expected_verdict": "CLEAN",
+      "sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  ]
+}

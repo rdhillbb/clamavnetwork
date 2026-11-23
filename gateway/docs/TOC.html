@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gateway/docs/ - Table of Contents</title>
+  <style>
+    :root { --bg: #f4f7f9; --surface: #ffffff; --surface-alt: #edf3f6; --text: #14222c; --muted: #4e616d; --border: #cbd5e1; --accent: #0f4c81; --accent-soft: #e0f2fe; --md-bg: #ede9fe; --md-text: #4c1d95; --md-border: #c4b5fd; }
+    html[data-theme="dark"] { --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b; --text: #f1f5f9; --muted: #cbd5e1; --border: #334155; --accent: #60a5fa; --accent-soft: #1e3a5f; --md-bg: #2e1065; --md-text: #ddd6fe; --md-border: #7c3aed; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 2rem 1.25rem 4rem; background: var(--bg); color: var(--text); font-family: Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.65; }
+    main { max-width: 1180px; margin: 0 auto; }
+    header.hero, section.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem 1.6rem; margin-bottom: 1.25rem; }
+    header.hero { border-top: 5px solid var(--accent); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+    h1 { margin: 0 0 0.3rem; font-size: 1.55rem; }
+    p { margin: 0; color: var(--muted); }
+    .actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+    .btn { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.85rem; font-size: 0.9rem; font-weight: 700; text-decoration: none; cursor: pointer; font-family: inherit; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    th, td { text-align: left; padding: 0.7rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 700; white-space: nowrap; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.88em; background: var(--surface-alt); padding: 0.12rem 0.38rem; border-radius: 4px; }
+    a.open-link { display: inline-block; padding: 0.28rem 0.65rem; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 0.86rem; text-decoration: none; white-space: nowrap; }
+    .url-path { display: block; margin-top: 0.25rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8rem; color: var(--muted); }
+    .badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; border: 1px solid var(--border); }
+    .badge.md { background: var(--md-bg); color: var(--md-text); border-color: var(--md-border); }
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div>
+      <h1><code>gateway/docs/</code> Table of Contents</h1>
+      <p>9 gateway interface, install, user, schema, and operations documentation files.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="themeToggle">Switch to Dark Mode</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>FileName</th>
+          <th>Description</th>
+          <th>Document</th>
+          <th>URL</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>API-AND-INTERFACE-GUIDE.md</code></td>
+          <td>Technical interface and AI agent integration specification covering REST, gRPC, and CLI gateway contracts.</td>
+          <td><span class="badge md">Markdown Spec</span></td>
+          <td><a class="open-link" href="API-AND-INTERFACE-GUIDE.md">Open File</a><span class="url-path">gateway/docs/API-AND-INTERFACE-GUIDE.md</span></td>
+        </tr>
+        <tr>
+          <td><code>END-USER-API-CLI-GUIDE.md</code></td>
+          <td>End-user documentation for CLI, REST, gRPC, and Web Console scanning operations.</td>
+          <td><span class="badge md">Markdown Guide</span></td>
+          <td><a class="open-link" href="END-USER-API-CLI-GUIDE.md">Open File</a><span class="url-path">gateway/docs/END-USER-API-CLI-GUIDE.md</span></td>
+        </tr>
+        <tr>
+          <td><code>build-install-setup-instructions.md</code></td>
+          <td>End-to-end Linux server build, ClamAV hardening, <code>systemd</code> setup, secret handling, and fail-closed verification runbook for operators and AI agents.</td>
+          <td><span class="badge md">Install Runbook</span></td>
+          <td><a class="open-link" href="build-install-setup-instructions.md">Open File</a><span class="url-path">gateway/docs/build-install-setup-instructions.md</span></td>
+        </tr>
+        <tr>
+          <td><code>audit-schema.md</code></td>
+          <td>Audit and re-scan database schema documentation (SQLite WAL / PostgreSQL <code>scans</code>, <code>incidents</code>, <code>rescan_state</code>, and JSONL streams) for <code>scangate</code>.</td>
+          <td><span class="badge md">Schema Doc</span></td>
+          <td><a class="open-link" href="schema/audit-schema.md">Open File</a><span class="url-path">gateway/docs/schema/audit-schema.md</span></td>
+        </tr>
+        <tr>
+          <td><code>lab-report-schema.md</code></td>
+          <td>Canonical JSON schema specification for Area 3 isolated detection lab manifests (<code>Manifest</code>), cohort metrics (<code>day0</code>, <code>day1</code>, <code>day7</code>, <code>day30</code>, <code>clean</code>), and quarterly reports (<code>LabReport</code>).</td>
+          <td><span class="badge md">Schema Doc</span></td>
+          <td><a class="open-link" href="schema/lab-report-schema.md">Open File</a><span class="url-path">gateway/docs/schema/lab-report-schema.md</span></td>
+        </tr>
+        <tr>
+          <td><code>PATCH-RUNBOOK.md</code></td>
+          <td>Generic Linux/POSIX 7-day ClamAV &amp; <code>scangate</code> security patch runbook with internal <code>cvdupdate</code> mirror checks, canary gating, and N-1 rollback.</td>
+          <td><span class="badge md">Ops Runbook</span></td>
+          <td><a class="open-link" href="../ops/patching/PATCH-RUNBOOK.md">Open File</a><span class="url-path">gateway/ops/patching/PATCH-RUNBOOK.md</span></td>
+        </tr>
+        <tr>
+          <td><code>LAB-SOP.md</code></td>
+          <td>Generic, cloud-agnostic Standard Operating Procedure for isolated detection lab execution, <code>run-quarterly-lab.sh</code> cadence, corpus hygiene, and post-run destruction.</td>
+          <td><span class="badge md">Ops SOP</span></td>
+          <td><a class="open-link" href="../ops/lab/LAB-SOP.md">Open File</a><span class="url-path">gateway/ops/lab/LAB-SOP.md</span></td>
+        </tr>
+        <tr>
+          <td><code>ENGINE2-SIDECAR-SOP.md</code></td>
+          <td>Generic, cloud-agnostic Standard Operating Procedure for self-hosted Engine 2 sidecar deployment (<code>standard</code> and <code>core_v4</code> dialects), filtered YARA and review-mode <code>SUSPECT</code> routing, and Area 4 dual-engine benchmarks.</td>
+          <td><span class="badge md">Ops SOP</span></td>
+          <td><a class="open-link" href="../ops/engine2/ENGINE2-SIDECAR-SOP.md">Open File</a><span class="url-path">gateway/ops/engine2/ENGINE2-SIDECAR-SOP.md</span></td>
+        </tr>
+        <tr>
+          <td><code>SANDBOX-CDR-SOP.md</code></td>
+          <td>Generic, cloud-agnostic Standard Operating Procedure for Area 5 PDF/DOCX CDR (<code>area5_cdr</code>), Area 1 rollback (<code>area1_refuse</code>), host-boundary background detonation sandbox (<code>HTTPSandboxClient</code> / <code>SandboxWorker</code>), <code>area5_cdr_sandbox</code> lab runs, and <code>scangate sandbox</code> operations.</td>
+          <td><span class="badge md">Ops SOP</span></td>
+          <td><a class="open-link" href="../ops/sandbox/SANDBOX-CDR-SOP.md">Open File</a><span class="url-path">gateway/ops/sandbox/SANDBOX-CDR-SOP.md</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("themeToggle");
+    function sync() { btn.textContent = root.getAttribute("data-theme") === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"; }
+    btn.addEventListener("click", function () { root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark"); sync(); });
+    sync();
+  })();
+</script>
+</body>
+</html>

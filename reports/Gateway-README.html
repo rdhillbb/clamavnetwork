@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClamAV Upload-Scan Gateway (scangate) - README (HTML Edition)</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-alt: #edf3f6;
+      --text: #14222c;
+      --muted: #475a66;
+      --border: #cbd5e1;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --ok-bg: #052e16;
+      --ok-border: #34d399;
+      --ok-text: #a7f3d0;
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    main { max-width: 1260px; margin: 0 auto; }
+    header.hero, section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.3rem;
+      box-shadow: var(--shadow);
+    }
+    header.hero {
+      border-top: 5px solid var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    h1 { margin: 0 0 0.4rem; font-size: 1.68rem; }
+    h2 {
+      margin: 0 0 0.9rem;
+      font-size: 1.25rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+    h3 { margin: 1.15rem 0 0.5rem; font-size: 1.04rem; }
+    p { margin: 0 0 0.75rem; }
+    ul, ol { margin: 0 0 0.85rem 1.25rem; padding: 0; }
+    li { margin-bottom: 0.35rem; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.96rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
+    .btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.88rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .toc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+    .toc-link {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.85rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface-alt);
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    pre {
+      margin: 0.55rem 0 1rem;
+      padding: 1rem 1.15rem;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      white-space: pre;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    th, td { text-align: left; padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 700; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: none; }
+    .nowrap { white-space: nowrap; }
+    .callout {
+      border-left: 5px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      padding: 0.85rem 1.1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.75rem 0;
+    }
+    footer { text-align: center; color: var(--muted); font-size: 0.88rem; margin-top: 1.75rem; }
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div>
+      <h1>ClamAV Upload-Scan Gateway (<code>scangate</code>) &middot; <code>gateway/README.md</code></h1>
+      <p class="subtitle">Pure-Go (<code>CGO_ENABLED=0</code>) document scanning gateway built around unmodified ClamAV <code>1.5.x</code> (<code>clamd</code>), delivering <strong>15 of 16 (93.75%)</strong> commercial upload-scanner features across CLI, gRPC, REST HTTP, and Web Console.</p>
+      <div class="toc-bar">
+        <a class="toc-link" href="../gateway/docs/TOC.html">Gateway Docs TOC</a>
+        <a class="toc-link" href="Scangate-Non-Technical-Presentation.html">Plain-Language Presentation</a>
+        <a class="toc-link" href="../gateway/README.md">Raw Markdown Source</a>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="themeToggle">Switch to Dark Mode</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>1. Simple Architecture Overview</h2>
+    <p>Every file uploaded by an application or checked from a staging folder passes through one shared pipeline (<code>gateway/internal/scanner</code>) before clean delivery:</p>
+<pre>  [ CLI / REST (:5125) / gRPC (:5126) / Web UI (/) ]
+                          |
+                          v
+   1. Staging Confinement &amp; Content ID Check
+      - Canonicalizes path + rejects symlinks / ".."
+      - Allows 14 content-verified formats:
+        PDF, DOCX, XLSX, PPTX, DOC, XLS, PPT,
+        HTML, Markdown, TXT, XML, SVG, JPEG, PNG
+      - Enforces extension-spoof check (trims trailing "./ ";
+        unnamed &amp; non-TXT .exe/.zip/.gif/.svg classify by bytes)
+                          |
+                          v
+   2. Virus Check (+ Optional Commercial Engine 2)
+      - ClamAV clamd (Unix socket) scans bytes live
+      - Optional Engine 2 sidecar (HTTP / Unix socket)
+      - Refuses uploads if signatures are &gt; 7 days old
+                          |
+          +---------------+---------------+
+          |                               |
+          v                               v
+   3a. Clean / Wash (CDR)          3b. Hold / Block Vault
+   - area1_refuse (default):       - Default zero retention (serve):
+     blocks active PDF/DOCX/         temp copy deleted immediately;
+     XLSX/PPTX/DOC/XLS/PPT,          clean/ and quarantine/ stay empty
+     XML (DOCTYPE/ENTITY),         - Opt-in --retain-files:
+     SVG (script/on*/URI), TXT       INFECTED/BLOCKED/SUSPECT sealed
+   - area5_cdr (--retain-files):     with AES-256-GCM in quarantine;
+     strips PDF/DOCX active          SUSPECT enters sandbox_jobs queue
+     vectors &amp; keeps original        for offline detonation
+   - Re-encodes JPEG/PNG
+   - Safe headers on HTML/MD/TXT/XML/SVG
+          |
+          v
+   4. Verdict + Audit (+ Opt-In Clean Store &amp; Re-Scan)
+      - Default serve: returns verdict/findings/original_sha256; zero files kept
+      - Opt-in --retain-files: stores clean file + records Delivered SHA-256
+      - SQLite WAL (scans, incidents, rescan_state, sandbox_jobs) + JSONL logs
+      - Background watcher re-scans stored clean files on new virus updates</pre>
+
+    <h3>Zero Uploaded-File Retention Default (<code>scangate serve</code>)</h3>
+    <ul>
+      <li><strong>Default on <code>scangate serve</code> (<code>--retain-files=false</code> / <code>GATEWAY_RETAIN_FILES=false</code>):</strong> Every temporary upload copy is deleted immediately before returning the verdict. <code>clean/</code> and <code>quarantine/</code> store zero files for every verdict (<code>CLEAN</code>, <code>BLOCKED</code>, <code>INFECTED</code>, <code>SUSPECT</code>, <code>ERROR</code>), while audit metadata (<code>scans.db</code> + <code>scans.jsonl</code>) continues recording <code>original_sha256</code>, verdict, reason, and advisory safe <code>headers</code> with empty <code>delivered_sha256</code>, <code>storage_ref</code>, and <code>quarantine_ref</code>.</li>
+      <li><strong>JPEG / PNG under zero retention:</strong> <code>CLEAN</code> for JPEG/PNG means "scanned and inspected" (the re-encoded copy is discarded, so the caller retains its original image bytes rather than downloading a sanitized copy).</li>
+      <li><strong>Opt-in retention (<code>--retain-files</code> / <code>GATEWAY_RETAIN_FILES=true</code>):</strong> Required for <code>area5_cdr</code>, background sandbox (<code>--sandbox-url</code> / <code>--sandbox-unix-socket</code>), <code>GET /api/clean/{key}</code> downloads, and stored-clean <code>rescan</code>. Starting <code>scangate serve</code> with <code>area5_cdr</code> or a sandbox endpoint without <code>--retain-files</code> fails closed at startup. CLI <code>scangate scan</code> keeps its existing default (<code>--retain-files=true</code>) unless <code>--retain-files=false</code> is passed.</li>
+    </ul>
+
+    <h3>Supported Formats &amp; Active-Content Rules (14 Types)</h3>
+    <ul>
+      <li><strong>14 allowed formats:</strong> <code>pdf</code>, <code>docx</code>, <code>xlsx</code>, <code>pptx</code>, <code>doc</code>, <code>xls</code>, <code>ppt</code>, <code>html</code>, <code>markdown</code>, <code>txt</code>, <code>xml</code>, <code>svg</code>, <code>jpeg</code>, <code>png</code> (<code>&lt;= 100 MiB</code> per file).</li>
+      <li><strong>Extension-spoof &amp; classification rules:</strong> Trailing <code>.</code> and spaces are trimmed before checking extensions (<code>x.pdf.</code> maps to <code>.pdf</code>). Explicit non-TXT extensions (<code>.pdf</code>, <code>.docx</code>, <code>.xlsx</code>, <code>.pptx</code>, <code>.doc</code>, <code>.xls</code>, <code>.ppt</code>, <code>.jpg</code>/<code>.jpeg</code>, <code>.png</code>, <code>.html</code>/<code>.htm</code>) refuse mismatched byte content (for example <code>svg</code> claiming <code>.html</code> or text claiming <code>.pdf</code>/<code>.html</code>), while unnamed uploads (<code>""</code>, <code>"upload"</code>) and non-TXT formats named <code>.exe</code>, <code>.zip</code>, <code>.gif</code>, or <code>.svg</code> still classify by bytes cleanly; detected <code>txt</code> refuses explicit markup, document, image, and archive/executable extensions. Extension-spoof <code>wrong_type</code> populates <code>file_type</code> with the detected byte type (for example <code>txt</code> for <code>bad.pdf</code>), whereas 0-byte or binary <code>wrong_type</code> leaves <code>file_type</code> empty.</li>
+      <li><strong>SVG vs HTML vs XML classification:</strong> <code>svg</code> matches a root <code>&lt;svg</code> element (after optional XML declarations/PIs/comments/<code>&lt;!DOCTYPE svg&gt;</code>). HTML with inline <code>&lt;svg&gt;</code> classifies as <code>html</code>; an HTML fragment starting with <code>&lt;svg&gt;</code> classifies as <code>svg</code> (refused if <code>.html</code>/<code>.htm</code>); prefixed <code>&lt;svg:svg&gt;</code> classifies as <code>xml</code>.</li>
+      <li><strong>OOXML (<code>xlsx</code>, <code>pptx</code>):</strong> XML parts are typed by <code>[Content_Types].xml</code> <code>Override</code>/<code>Default</code>; <code>vbaProject</code> relationships or content types under any filename and XLSX macrosheets are blocked (<code>macros</code>); summed XML+<code>.rels</code> size <code>&gt; 100 MiB</code> is blocked (<code>oversize</code>, <code>*_xml_total_size_limit</code>); DDE links/fields, Excel DDE formulas (<code>definedName</code>, <code>formula</code>, <code>formula1</code>, <code>formula2</code>, <code>f</code>), ActiveX, OLE embeddings, <code>&lt;!DOCTYPE</code>/<code>&lt;!ENTITY</code>, and encrypted containers/entries are blocked.</li>
+      <li><strong>OLE2 (<code>doc</code>, <code>xls</code>, <code>ppt</code>):</strong> Pure-Go CFBF container validation paired with <code>clamd</code> (<code>AlertOLE2Macros</code>, <code>AlertEncrypted</code>) blocks VBA/macro storages (<code>VBA</code>, <code>_VBA_PROJECT_CUR</code>, <code>Macros</code>), OLE1 native embeddings (<code>Ole10Native</code>), encrypted streams (<code>EncryptionInfo</code>, <code>EncryptedPackage</code>, Word FIB flag, Excel <code>FILEPASS</code>, PowerPoint <code>CurrentUserAtom</code> token), and corrupt CFBF containers.</li>
+      <li><strong>XML, SVG, TXT &amp; Safe Headers:</strong> XML blocks any <code>&lt;!DOCTYPE</code> or <code>&lt;!ENTITY</code> declaration (<code>xml_doctype_entity</code>, including internal entities); SVG blocks <code>&lt;!DOCTYPE</code>/<code>&lt;!ENTITY</code>, <code>&lt;script&gt;</code> (<code>svg_script_element</code>), <code>&lt;foreignObject&gt;</code>, <code>on*</code> handlers, unsafe CSS, and <code>javascript:</code>/<code>vbscript:</code>/<code>data:text/html</code> URIs in <code>href</code>, <code>xlink:href</code>, <code>src</code>, <code>action</code>, <code>formaction</code>, <code>style</code>, <code>to</code>, <code>from</code>, <code>by</code>, and <code>values</code>; TXT requires non-empty valid UTF-8 with no NUL or disallowed control bytes. Clean <code>html</code>, <code>markdown</code>, <code>txt</code>, <code>xml</code>, and <code>svg</code> objects attach <code>Content-Disposition: attachment</code> and <code>X-Content-Type-Options: nosniff</code>.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>2. Interfaces (CLI, REST HTTP, gRPC, Web Console)</h2>
+
+    <h3>Unified CLI (<code>scangate</code>)</h3>
+    <p>Build once as a static binary (<code>gateway/.runtime/scangate</code>) or run directly with <code>go -C gateway run ./cmd/scangate</code>:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>What It Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="nowrap"><code>scangate status [--json]</code></td><td>Checks <code>clamd</code> health (<code>zPING</code>), Engine 2 readiness, and rejects signatures &gt;7 days old</td></tr>
+          <tr><td class="nowrap"><code>scangate scan [--retain-files=true|false] [--stdin name] [--area-mode area1_refuse|area5_cdr] &lt;path&gt;</code></td><td>Scans a single file, folder, or stdin stream (retains by default; pass <code>--retain-files=false</code> for zero retention); exits <code>0</code> clean, <code>1</code> error/infected/blocked</td></tr>
+          <tr><td class="nowrap"><code>scangate scan-path &lt;relative-path&gt;</code></td><td>Scans a staged path safely inside <code>SCAN_STAGING_ROOT</code></td></tr>
+          <tr><td class="nowrap"><code>scangate serve [--retain-files=false|true]</code></td><td>Starts REST HTTP + Web Console (<code>127.0.0.1:5125</code>) and gRPC (<code>127.0.0.1:5126</code>) in default zero-retention mode (<code>--retain-files</code> / <code>GATEWAY_RETAIN_FILES=true</code> opts into storage, <code>area5_cdr</code>, and sandbox)</td></tr>
+          <tr><td class="nowrap"><code>scangate rescan [--json]</code></td><td>Re-scans stored clean files after signature updates; moves late catches to quarantine + <code>incidents</code></td></tr>
+          <tr><td class="nowrap"><code>scangate incidents [--limit N --tenant T --json]</code></td><td>Lists late-hit security incidents caught during stored-clean re-scans</td></tr>
+          <tr><td class="nowrap"><code>scangate sandbox list [--limit N --status S --json]</code></td><td>Inspects queued or completed background sandbox jobs (<code>pending</code>, <code>running</code>, <code>clean</code>, <code>malicious</code>, <code>blocked</code>, <code>error</code>)</td></tr>
+          <tr><td class="nowrap"><code>scangate sandbox process [--once --json]</code></td><td>Processes pending <code>SUSPECT</code> sandbox jobs through the configured offline sandbox sidecar</td></tr>
+          <tr><td class="nowrap"><code>scangate lab-eval [--synthetic-smoke | --isolated-lab] [--area-mode area5_cdr]</code></td><td>Runs the isolated detection lab evaluator and writes JSON + offline HTML parity scorecards (<code>11/16</code>, <code>13/16</code>, <code>15/16</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>REST HTTP API (<code>http://127.0.0.1:5125</code>)</h3>
+    <p>Add <code>Authorization: Bearer $GATEWAY_API_KEY</code> whenever <code>GATEWAY_API_KEY</code> is set or when binding outside localhost.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Endpoint</th>
+            <th>Method</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="nowrap"><code>/</code></td><td class="nowrap"><code>GET</code></td><td>Embedded Web Console UI (drag-and-drop file upload, path scan, live status)</td></tr>
+          <tr><td class="nowrap"><code>/api/status</code></td><td class="nowrap"><code>GET</code></td><td>Readiness (<code>200</code> ready, <code>503</code> unreachable or &gt;7d stale signatures) and <code>engines[]</code> details</td></tr>
+          <tr><td class="nowrap"><code>/api/scan</code></td><td class="nowrap"><code>POST</code></td><td>Multipart upload scan (<code>tenant</code>, <code>file</code>), returning structured JSON verdict, hashes, and storage refs (empty <code>storage_ref</code>/<code>quarantine_ref</code>/<code>delivered_sha256</code> under default zero retention)</td></tr>
+          <tr><td class="nowrap"><code>/api/scan-path</code></td><td class="nowrap"><code>POST</code></td><td>JSON path-pointer scan (<code>{"tenant":"...","path":"..."}</code>) inside <code>SCAN_STAGING_ROOT</code></td></tr>
+          <tr><td class="nowrap"><code>/api/scans</code></td><td class="nowrap"><code>GET</code></td><td>Query recent scan audit records (<code>?limit=100&amp;tenant=...</code>)</td></tr>
+          <tr><td class="nowrap"><code>/api/clean/{key}</code></td><td class="nowrap"><code>GET</code></td><td>Download a verified clean file with <code>attachment</code> and <code>nosniff</code> safety headers (opt-in <code>--retain-files</code> only; returns <code>404</code> under zero retention with <code>403</code> raw traversal guard intact)</td></tr>
+          <tr><td class="nowrap"><code>/api/rescan</code></td><td class="nowrap"><code>POST</code></td><td>Trigger stored-clean re-scan on demand and report any new incidents (0-object no-op under default zero retention when ready)</td></tr>
+          <tr><td class="nowrap"><code>/api/incidents</code></td><td class="nowrap"><code>GET</code></td><td>List stored-clean late-hit incidents (<code>?limit=100&amp;tenant=...</code>)</td></tr>
+          <tr><td class="nowrap"><code>/api/sandbox/jobs</code></td><td class="nowrap"><code>GET</code></td><td>List held <code>SUSPECT</code> sandbox jobs (<code>?limit=100&amp;tenant=...&amp;status=...</code>)</td></tr>
+          <tr><td class="nowrap"><code>/api/sandbox/jobs/{id}</code></td><td class="nowrap"><code>GET</code></td><td>Fetch full details and terminal disposition of one sandbox job</td></tr>
+          <tr><td class="nowrap"><code>/v1/health</code></td><td class="nowrap"><code>GET</code></td><td>Lightweight readiness check returning <code>status</code> (<code>ok</code>/<code>unhealthy</code>), UTC <code>signatures_updated</code>, and optional <code>detail</code> (<code>200</code> or <code>503</code>)</td></tr>
+          <tr><td class="nowrap"><code>/v1/scan</code></td><td class="nowrap"><code>POST</code></td><td>Raw-binary upload scan (<code>X-Filename</code>, <code>X-Tenant</code>, up to <code>100 MiB</code>), returning <code>RawScanResponse</code> (default zero-retention <code>"clean"</code> returns <code>result</code>, <code>scan_id</code>, <code>sha256</code> with <code>storage_ref</code> omitted; opt-in <code>--retain-files</code> adds <code>storage_ref</code>; non-clean adds <code>reason</code>, <code>detail</code>, <code>threat</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>gRPC Service (<code>127.0.0.1:5126</code> - <code>scangate.v1.ScanGateway</code>)</h3>
+    <p>Defined in <a href="../gateway/proto/scangate.proto">gateway/proto/scangate.proto</a> using a built-in JSON <code>encoding.Codec</code> (<code>application/grpc+json</code>), requiring no CGo or external <code>protoc</code> codegen:</p>
+    <ul>
+      <li><code>Status</code>: runtime &amp; multi-engine signature readiness check</li>
+      <li><code>ScanStream</code>: chunked streaming file upload scan (empty <code>storage_ref</code>/<code>quarantine_ref</code>/<code>delivered_sha256</code> under default zero retention)</li>
+      <li><code>ScanPath</code>: path-pointer scan for a file or directory under <code>SCAN_STAGING_ROOT</code> (empty storage refs under default zero retention)</li>
+      <li><code>RescanClean</code>: stored-clean re-scan trigger &amp; summary</li>
+      <li><code>ListIncidents</code>: late-hit incident history query</li>
+      <li><code>ListSandboxJobs</code> / <code>GetSandboxJob</code>: background <code>SUSPECT</code> sandbox job status queries</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>3. Simple Installation &amp; How to Use</h2>
+    <h3>Prerequisites</h3>
+    <ol>
+      <li><strong>Go <code>1.25+</code></strong> (pure Go, <code>CGO_ENABLED=0</code> static builds).</li>
+      <li><strong>ClamAV <code>1.5.x</code> (<code>clamd</code> &amp; <code>freshclam</code>):</strong> install via <code>brew install clamav</code> on macOS (or reuse <code>scantest/.runtime/</code> binaries), or <code>clamav-daemon</code> + <code>clamav-freshclam</code> on Linux.</li>
+      <li><strong>Hardened <code>clamd</code> configuration:</strong> adapt <a href="../gateway/config/clamd.conf.example">gateway/config/clamd.conf.example</a> (Unix socket mode <code>660</code>, no <code>TCPSocket</code>, <code>FailIfCvdOlderThan 7</code>, <code>AlertOLE2Macros yes</code>, <code>AlertEncrypted yes</code>, <code>FIPSCryptoHashLimits yes</code>) and export <code>TZ=UTC</code>.</li>
+    </ol>
+
+    <h3>Build &amp; Quick Start</h3>
+<pre># 1. Build standalone static binary
+cd gateway
+CGO_ENABLED=0 go build -o .runtime/scangate ./cmd/scangate
+
+# 2. Or start local clamd + scangate + Chrome Web Console demo in one command (from repo root)
+./testapps/run-tests.sh demo
+
+# 3. Or run gateway server directly (gateway/run.sh starts scangate serve in zero-retention mode unless GATEWAY_RETAIN_FILES=true is exported)
+export TZ=UTC
+export CLAMD_SOCKET="$(pwd)/gateway/.runtime/run/clamd.sock"
+cd gateway &amp;&amp; ./run.sh</pre>
+
+    <h3>CLI, REST &amp; Automated Test Commands</h3>
+<pre># Strict blocking mode (area1_refuse, default)
+TZ=UTC CLAMD_SOCKET="$(pwd)/scantest/.runtime/clamd.sock" \
+  gateway/.runtime/scangate scan --json sample.pdf
+
+# Area 5 Clean-and-Rebuild mode (strips PDF/DOCX scripts &amp; keeps original in encrypted quarantine)
+TZ=UTC CLAMD_SOCKET="$(pwd)/scantest/.runtime/clamd.sock" \
+  gateway/.runtime/scangate scan --area-mode area5_cdr --json active-macros.docx
+
+# Check REST readiness (/api/status or lightweight /v1/health with UTC signatures_updated) &amp; scan a document
+curl -sS http://127.0.0.1:5125/api/status
+curl -sS http://127.0.0.1:5125/v1/health
+curl -sS -X POST http://127.0.0.1:5125/api/scan -F "tenant=tenant-alpha" -F "file=@./sample.pdf"
+
+# Raw-binary upload scan (/v1/scan, no multipart encoding)
+curl -sS -X POST http://127.0.0.1:5125/v1/scan \
+  -H "Content-Type: application/octet-stream" \
+  -H "X-Filename: sample.pdf" \
+  -H "X-Tenant: tenant-alpha" \
+  --data-binary @./sample.pdf
+
+# Node fetch quick start for raw-binary POST /v1/scan (fail-closed: allow ONLY when result === "clean")
+node -e '
+const fs = require("fs");
+(async () =&gt; {
+  const res = await fetch("http://127.0.0.1:5125/v1/scan", {
+    method: "POST",
+    headers: { "Content-Type": "application/octet-stream", "X-Filename": "sample.pdf", "X-Tenant": "tenant-alpha" },
+    body: fs.readFileSync("./sample.pdf"),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const scan = await res.json();
+  if (scan.result !== "clean") throw new Error(`Refused: ${scan.result} (${scan.threat})`);
+  console.log("clean:", scan.scan_id, scan.sha256);
+})();
+'
+
+# Run automated pure-Go unit &amp; doc suites + live E2E tests
+CGO_ENABLED=0 go -C gateway test ./... -count=1
+CGO_ENABLED=0 go -C testapps test . -count=1
+./testapps/run-tests.sh all</pre>
+  </section>
+
+  <section class="card">
+    <h2>4. Key Configuration Variables, Docs &amp; License</h2>
+    <p>Default ports: <code>5125</code> HTTP, <code>5126</code> gRPC. Supply all keys from environment variables or a secret store.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Variable</th>
+            <th>Purpose</th>
+            <th>Default</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="nowrap"><code>CLAMD_SOCKET</code></td><td>Path to local <code>clamd</code> Unix socket</td><td>Required for scans (<code>serve</code> / <code>scan</code>)</td></tr>
+          <tr><td class="nowrap"><code>GATEWAY_RETAIN_FILES</code></td><td>Opt-in uploaded-file retention (<code>--retain-files</code>; required for <code>area5_cdr</code>, background sandbox, <code>/api/clean/{key}</code>, stored <code>rescan</code>)</td><td class="nowrap"><code>false</code> on <code>serve</code> (<code>true</code> on CLI <code>scan</code>)</td></tr>
+          <tr><td class="nowrap"><code>GATEWAY_AREA_MODE</code></td><td><code>area1_refuse</code> (strict block) or <code>area5_cdr</code> (PDF/DOCX rebuild + quarantine original; requires <code>--retain-files</code> on <code>serve</code>)</td><td class="nowrap"><code>area1_refuse</code></td></tr>
+          <tr><td class="nowrap"><code>SCAN_STAGING_ROOT</code></td><td>Confined directory allowed for <code>scan-path</code> pointers</td><td class="nowrap"><code>&lt;data-dir&gt;/staging</code></td></tr>
+          <tr><td class="nowrap"><code>GATEWAY_DATA_DIR</code></td><td>Base directory for SQLite WAL DB, JSONL streams, and opt-in clean/quarantine dirs (empty by default on <code>serve</code>)</td><td class="nowrap"><code>.runtime</code></td></tr>
+          <tr><td class="nowrap"><code>GATEWAY_API_KEY</code></td><td>Bearer auth token for REST &amp; gRPC (required outside loopback)</td><td>Optional on <code>127.0.0.1</code></td></tr>
+          <tr><td class="nowrap"><code>GATEWAY_QUARANTINE_KEY</code></td><td>32-byte AES-256-GCM key for encrypted quarantine isolation (required only for non-loopback <code>serve</code> with <code>--retain-files</code> / <code>GATEWAY_RETAIN_FILES=true</code>; loopback retained <code>serve</code> uses an ephemeral key; unset allowed under zero retention, while a set-but-malformed key still fails startup)</td><td>Optional in zero retention; required non-loopback with <code>--retain-files</code></td></tr>
+          <tr><td class="nowrap"><code>GATEWAY_ENGINE2_URL</code> / <code>_UNIX_SOCKET</code></td><td>Optional self-hosted commercial Engine 2 sidecar (<code>standard</code> or <code>core_v4</code>)</td><td>Unset (optional)</td></tr>
+          <tr><td class="nowrap"><code>GATEWAY_SANDBOX_URL</code> / <code>_UNIX_SOCKET</code></td><td>Optional offline detonation sandbox sidecar for held <code>SUSPECT</code> files (requires <code>--retain-files</code> on <code>serve</code>)</td><td>Unset (optional)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Licensing (<a href="../gateway/LICENSE">gateway/LICENSE</a>):</strong> see the license file for the terms of <code>gateway/</code> and <code>testapps/</code> and the licenses of the dependencies. Upstream Cisco-Talos ClamAV (<code>clamd</code>) runs separately over a socket under <code>GPLv2</code>.
+    </div>
+  </section>
+
+  <footer>
+    HTML Edition of <code>gateway/README.md</code>
+  </footer>
+</main>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("themeToggle");
+    function sync() { btn.textContent = root.getAttribute("data-theme") === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"; }
+    btn.addEventListener("click", function () { root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark"); sync(); });
+    sync();
+  })();
+</script>
+</body>
+</html>

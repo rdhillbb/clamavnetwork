@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t1">Plain ClamAV compared with the ClamAV Network Service</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="399" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="24" y="24" width="360" height="352" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+<rect x="416" y="24" width="520" height="352" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="204" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">Plain ClamAV</text>
+<text x="676" y="58" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">With the ClamAV Network Service</text>
+<rect x="64" y="90" width="280" height="56" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="204.0" y="115.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">Your application</text>
+<text x="204.0" y="134.0" text-anchor="middle" font-size="12" fill="#57606a">uses ClamAV directly</text>
+<line x1="204" y1="146" x2="204" y2="214" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="216" y="185" font-size="12" fill="#57606a">clamd socket protocol</text>
+<rect x="64" y="216" width="280" height="56" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="204.0" y="249.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">ClamAV daemon (clamd)</text>
+<text x="204" y="312" text-anchor="middle" font-size="13" fill="#1f2328">No REST interface. No gRPC interface.</text>
+<text x="204" y="334" text-anchor="middle" font-size="13" fill="#1f2328">clamd speaks only its own socket protocol.</text>
+<rect x="434" y="84" width="112" height="48" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="490.0" y="113.0" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">gRPC client</text>
+<line x1="490" y1="132" x2="490" y2="178" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="558" y="84" width="112" height="48" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="614.0" y="113.0" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">REST client</text>
+<line x1="614" y1="132" x2="614" y2="178" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="682" y="84" width="112" height="48" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="738.0" y="113.0" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Command line</text>
+<line x1="738" y1="132" x2="738" y2="178" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="806" y="84" width="112" height="48" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="862.0" y="113.0" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Web browser</text>
+<line x1="862" y1="132" x2="862" y2="178" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="434" y="180" width="484" height="64" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="676.0" y="209.0" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">scangate</text>
+<text x="676.0" y="228.0" text-anchor="middle" font-size="12" fill="#57606a">checks the file, asks ClamAV, returns a verdict</text>
+<line x1="676" y1="244" x2="676" y2="296" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="688" y="275" font-size="12" fill="#57606a">local socket</text>
+<rect x="536" y="298" width="280" height="56" rx="8" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="676.0" y="323.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">ClamAV daemon (clamd)</text>
+<text x="676.0" y="342.0" text-anchor="middle" font-size="12" fill="#57606a">unmodified</text>
+</svg>

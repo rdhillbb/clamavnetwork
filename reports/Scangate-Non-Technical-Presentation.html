@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Our Document Security Gate Works - Non-Technical Presentation</title>
+  <style>
+    :root {
+      --bg: #eef3f7;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #13222e;
+      --muted: #4b5e6b;
+      --border: #cbd5e1;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #78350f;
+      --danger-bg: #fef2f2;
+      --danger-border: #ef4444;
+      --danger-text: #991b1b;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      --svg-bg: #f8fafc;
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --ok-bg: #052e16;
+      --ok-border: #34d399;
+      --ok-text: #a7f3d0;
+      --warn-bg: #2e1a05;
+      --warn-border: #fbbf24;
+      --warn-text: #fde68a;
+      --danger-bg: #3b0d0c;
+      --danger-border: #f87171;
+      --danger-text: #fecaca;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+      --svg-bg: #0f172a;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.5rem 1.25rem 3.5rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+    }
+    .deck-shell { max-width: 1180px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      margin-bottom: 1.15rem;
+      box-shadow: var(--shadow);
+    }
+    .brand { font-weight: 700; color: var(--accent); font-size: 1rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
+    .btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .progress-bar-wrap {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.2rem;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 11%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .slide {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 6px solid var(--accent);
+      border-radius: 14px;
+      padding: 2.2rem 2.4rem;
+      min-height: 540px;
+      box-shadow: var(--shadow);
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide.active { display: flex; }
+    body.show-all .slide { display: flex; margin-bottom: 1.5rem; min-height: auto; }
+    body.show-all .nav-footer { display: none; }
+    .slide-kicker {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.45rem;
+    }
+    h1 { margin: 0 0 0.85rem; font-size: 2.05rem; line-height: 1.25; }
+    h2 { margin: 0 0 0.85rem; font-size: 1.55rem; line-height: 1.3; color: var(--text); }
+    p.lead { font-size: 1.12rem; color: var(--muted); margin: 0 0 1.25rem; max-width: 900px; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.15rem;
+      margin: 0.75rem 0;
+    }
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin: 0.75rem 0;
+    }
+    .tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+    }
+    .tile h3 { margin: 0 0 0.45rem; font-size: 1.08rem; color: var(--accent); }
+    .tile p, .tile li { margin: 0 0 0.45rem; font-size: 0.96rem; }
+    .tile ul { margin: 0.4rem 0 0 1.15rem; padding: 0; }
+    .tile.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .tile.ok h3 { color: var(--ok-text); }
+    .tile.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .tile.warn h3 { color: var(--warn-text); }
+    .tile.danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+    .tile.danger h3 { color: var(--danger-text); }
+    .callout {
+      border-left: 5px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 0.95rem 1.2rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1rem 0 0.5rem;
+      font-size: 1rem;
+    }
+    .big-stat { font-size: 2.35rem; font-weight: 700; color: var(--accent); line-height: 1.15; margin-bottom: 0.25rem; }
+    .svg-box {
+      background: var(--svg-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      overflow-x: auto;
+      margin: 0.65rem 0;
+    }
+    svg { display: block; width: 100%; height: auto; min-width: 820px; }
+    .slide-foot {
+      margin-top: 1.5rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .nav-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      margin-top: 1.15rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .dots { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .dot.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .checklist { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+    .checklist li {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 0.65rem;
+    }
+    @media print {
+      .topbar, .progress-bar-wrap, .nav-footer { display: none; }
+      .slide { display: flex !important; break-inside: avoid; margin-bottom: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="deck-shell">
+  <header class="topbar">
+    <div class="brand">Upload Security Guard Presentation (Plain Language)</div>
+    <div class="controls">
+      <button class="btn" type="button" id="viewModeBtn">View All Slides</button>
+      <button class="btn" type="button" id="themeToggle">Switch to Dark Mode</button>
+    </div>
+  </header>
+
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+  <!-- SLIDE 1 -->
+  <section class="slide active" data-title="Welcome">
+    <div>
+      <div class="slide-kicker">Slide 1 of 9 &middot; Executive Overview</div>
+      <h1>How Our Upload Security Gate Protects Your Files</h1>
+      <p class="lead">Think of this software like an airport security checkpoint for every PDF, Word document, image, and web page someone uploads to your system.</p>
+      <div class="three-col">
+        <div class="tile ok">
+          <div class="big-stat">5 Phases Built</div>
+          <h3>Everything Planned Is Complete</h3>
+          <p>All 5 stages of security protection are built, tested, and ready to connect.</p>
+        </div>
+        <div class="tile">
+          <div class="big-stat">15 of 16</div>
+          <h3>Commercial-Grade Protection</h3>
+          <p>Delivers <strong>93.75%</strong> of the features found in expensive commercial scanners, with zero cloud vendor lock-in.</p>
+        </div>
+        <div class="tile">
+          <div class="big-stat">Zero Leakage</div>
+          <h3>Safety-First Design</h3>
+          <p>No file reaches clean storage unless every security check actively says <strong>CLEAN</strong>.</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Use Arrow Keys</strong> (or Next / Previous below) to step through the story slide by slide, or click <strong>View All Slides</strong> at the top to read everything on one page.
+      </div>
+    </div>
+    <div class="slide-foot"><span>Audience: Non-Technical Overview</span><span>1 / 9</span></div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide" data-title="Why We Built This">
+    <div>
+      <div class="slide-kicker">Slide 2 of 9 &middot; The Problem We Solve</div>
+      <h2>Why Standard Antivirus Alone Was Not Enough</h2>
+      <p class="lead">Running a normal virus scanner catches known viruses from yesterday, but attackers use everyday office documents in tricky ways.</p>
+      <div class="two-col">
+        <div class="tile danger">
+          <h3>Four Common Traps in Uploaded Files</h3>
+          <ul>
+            <li><strong>Fake file names:</strong> A dangerous program renamed to <code>invoice.pdf</code> to sneak past checks.</li>
+            <li><strong>Hidden scripts inside normal docs:</strong> Word macros, invisible links, or PDF JavaScript that run when someone opens the file.</li>
+            <li><strong>Brand-new threats ("Day-Zero"):</strong> Malware created this morning before antivirus companies publish a signature for it.</li>
+            <li><strong>Stale signature lists:</strong> A scanner using old virus lists silently stops catching new attacks.</li>
+          </ul>
+        </div>
+        <div class="tile ok">
+          <h3>What Our Security Gate Does Instead</h3>
+          <ul>
+            <li><strong>Inspects inside the envelope:</strong> Ignores the filename extension and checks the real file DNA.</li>
+            <li><strong>Built ready for a second scanner:</strong> Scans with ClamAV today and includes a ready-to-connect adapter and voting rule so you can plug in a second commercial or custom scanner later once licensed.</li>
+            <li><strong>Scrubs &amp; rebuilds documents:</strong> Strips hidden scripts out of PDFs and Word files while keeping your readable text.</li>
+            <li><strong>Locks suspicious files away:</strong> Opens questionable files in an isolated test room and re-checks old files later.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Why 5 Phases Were Needed</span><span>2 / 9</span></div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide" data-title="5-Step Journey">
+    <div>
+      <div class="slide-kicker">Slide 3 of 9 &middot; Step-by-Step Journey</div>
+      <h2>What Happens the Moment Someone Uploads a File</h2>
+      <p class="lead">Every uploaded file walks through five clear checkpoints in order. If anything fails or looks unsafe, the gate locks the door automatically.</p>
+      <div class="svg-box">
+        <svg viewBox="0 0 1100 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five Step File Security Journey">
+          <defs>
+            <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L8,3 L0,6 Z" fill="#0f4c81"/>
+            </marker>
+          </defs>
+          <rect x="10" y="30" width="190" height="145" rx="12" fill="#ffffff" stroke="#0f4c81" stroke-width="2"/>
+          <text x="105" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f4c81">1. ID Check</text>
+          <text x="105" y="88" text-anchor="middle" font-size="12" fill="#13222e">Accepts only 6 real types:</text>
+          <text x="105" y="110" text-anchor="middle" font-size="12" font-weight="bold" fill="#13222e">PDF, Word, PNG, JPG,</text>
+          <text x="105" y="130" text-anchor="middle" font-size="12" font-weight="bold" fill="#13222e">HTML, Markdown</text>
+          <text x="105" y="156" text-anchor="middle" font-size="11" fill="#4b5e6b">Stops fake extensions</text>
+
+          <line x1="200" y1="102" x2="232" y2="102" stroke="#0f4c81" stroke-width="2.5" marker-end="url(#arr)"/>
+
+          <rect x="236" y="30" width="190" height="145" rx="12" fill="#ffffff" stroke="#0f4c81" stroke-width="2"/>
+          <text x="331" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f4c81">2. Virus Scan</text>
+          <text x="331" y="88" text-anchor="middle" font-size="12" fill="#13222e">ClamAV scans live today;</text>
+          <text x="331" y="110" text-anchor="middle" font-size="12" fill="#13222e">+ optional 2nd engine slot</text>
+          <text x="331" y="136" text-anchor="middle" font-size="11" font-weight="bold" fill="#991b1b">Lists &gt;7 days old?</text>
+          <text x="331" y="154" text-anchor="middle" font-size="11" fill="#991b1b">Stops upload automatically</text>
+
+          <line x1="426" y1="102" x2="458" y2="102" stroke="#0f4c81" stroke-width="2.5" marker-end="url(#arr)"/>
+
+          <rect x="462" y="30" width="200" height="145" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+          <text x="562" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">3. Wash &amp; Rebuild</text>
+          <text x="562" y="88" text-anchor="middle" font-size="12" fill="#065f46">Strips macros, scripts,</text>
+          <text x="562" y="110" text-anchor="middle" font-size="12" fill="#065f46">and hidden links from</text>
+          <text x="562" y="130" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">PDF, Word, and Images</text>
+          <text x="562" y="156" text-anchor="middle" font-size="11" fill="#065f46">Keeps readable text intact</text>
+
+          <line x1="662" y1="102" x2="694" y2="102" stroke="#0f4c81" stroke-width="2.5" marker-end="url(#arr)"/>
+
+          <rect x="698" y="30" width="185" height="145" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+          <text x="790" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#78350f">4. Safe Vault</text>
+          <text x="790" y="88" text-anchor="middle" font-size="12" fill="#78350f">Bad or suspect files</text>
+          <text x="790" y="110" text-anchor="middle" font-size="12" fill="#78350f">get locked with strong</text>
+          <text x="790" y="130" text-anchor="middle" font-size="12" font-weight="bold" fill="#78350f">encryption</text>
+          <text x="790" y="156" text-anchor="middle" font-size="11" fill="#78350f">Tested safely in background</text>
+
+          <line x1="883" y1="102" x2="915" y2="102" stroke="#0f4c81" stroke-width="2.5" marker-end="url(#arr)"/>
+
+          <rect x="919" y="30" width="170" height="145" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2.5"/>
+          <text x="1004" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">5. Safe Delivery</text>
+          <text x="1004" y="90" text-anchor="middle" font-size="12" fill="#065f46">Clean copy saved with</text>
+          <text x="1004" y="112" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">digital fingerprints</text>
+          <text x="1004" y="138" text-anchor="middle" font-size="11" fill="#065f46">Plus re-checked again</text>
+          <text x="1004" y="156" text-anchor="middle" font-size="11" fill="#065f46">when new threats appear</text>
+
+          <rect x="10" y="198" width="1079" height="46" rx="8" fill="#e0f2fe" stroke="#0f4c81" stroke-width="1"/>
+          <text x="549" y="226" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f4c81">Audit Trail: Every step records who uploaded it, what the scanners saw, original vs cleaned fingerprints, and where the file lives.</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Phase 1..5 Unified Flow</span><span>3 / 9</span></div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide" data-title="Two Scanners &amp; Freshness">
+    <div>
+      <div class="slide-kicker">Slide 4 of 9 &middot; Scanner Rules &amp; Plug-In Slot (Phases 1 &amp; 4)</div>
+      <h2>Active Antivirus, Optional Second-Guard Slot &amp; "Freshness Lock"</h2>
+      <p class="lead">ClamAV is running today, and the software includes a built-in plug-in slot so you can pair a second scanner later when licensed.</p>
+      <div class="two-col">
+        <div class="tile">
+          <h3>ClamAV Live + Plug-In Slot for Guard 2</h3>
+          <ul>
+            <li><strong>Guard 1 (ClamAV - Active Today):</strong> Fast open-source antivirus running locally inside your private boundary.</li>
+            <li><strong>Guard 2 Slot (Not Yet Connected):</strong> The software connector and fail-closed voting logic are built, tested with mock servers, and waiting for you to plug in a licensed commercial scanner later.</li>
+            <li><strong>Strict Voting Rule (When Paired):</strong> If Guard 1 says safe and Guard 2 says virus, the file is <strong>blocked immediately</strong>.</li>
+          </ul>
+        </div>
+        <div class="tile warn">
+          <h3>Automatic 7-Day Freshness Lock</h3>
+          <ul>
+            <li><strong>Why:</strong> A security guard reading last month's wanted posters cannot recognize today's thieves.</li>
+            <li><strong>The Rule:</strong> Every time a file arrives, the gate checks the date of the virus definitions.</li>
+            <li><strong>Fail-Closed Safety:</strong> If virus updates are more than <strong>7 days old</strong> (or a scanner is offline), the gate pauses approvals and returns an error until updated.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Never Silently Fails Open</span><span>4 / 9</span></div>
+  </section>
+
+  <!-- SLIDE 5 -->
+  <section class="slide" data-title="Document Cleaning (CDR)">
+    <div>
+      <div class="slide-kicker">Slide 5 of 9 &middot; Document Washing / CDR (Phase 5)</div>
+      <h2>Clean &amp; Rebuild Documents Instead of Just Blocking Them</h2>
+      <p class="lead">Sometimes a real customer sends a helpful contract or report whose Word or PDF software accidentally included an active button, macro, or embedded script.</p>
+      <div class="two-col">
+        <div class="tile ok">
+          <h3>How "Wash &amp; Rebuild" Works (PDF &amp; Word)</h3>
+          <ol>
+            <li><strong>Opens the document safely</strong> and removes active components: PDF JavaScript, auto-open triggers, embedded files, Word VBA macros, ActiveX controls, and hidden external links.</li>
+            <li><strong>Builds a fresh, clean document</strong> keeping all normal text, formatting, and ordinary links intact.</li>
+            <li><strong>Double-checks its own work:</strong> Re-inspects the rebuilt file. If anything suspicious remains (or the file is password-locked/corrupt), it blocks it instead of delivering.</li>
+            <li><strong>Saves both fingerprints:</strong> Locks the untouched original in an encrypted vault for audit, and delivers only the washed copy.</li>
+          </ol>
+        </div>
+        <div class="tile">
+          <h3>What Happens to Images &amp; Web Pages?</h3>
+          <ul>
+            <li><strong>Photos (PNG &amp; JPEG):</strong> Every uploaded image is decoded and freshly re-drawn pixel-by-pixel inside strict size limits. Any hidden payload glued onto the end of the image file is erased automatically.</li>
+            <li><strong>HTML &amp; Markdown:</strong> Delivered with strict "download as attachment, never run inside the browser" safety tags so scripts cannot execute on click.</li>
+            <li><strong>Instant Toggle:</strong> Admins can switch between strict blocking mode and Clean-and-Rebuild mode with one setting.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Keeps Business Moving Without Risk</span><span>5 / 9</span></div>
+  </section>
+
+  <!-- SLIDE 6 -->
+  <section class="slide" data-title="The Safe Room (Sandbox)">
+    <div>
+      <div class="slide-kicker">Slide 6 of 9 &middot; Background Detonation Safe Room (Phase 5)</div>
+      <h2>The Safe Room: Holding "Maybe" Files Until Proven Safe</h2>
+      <p class="lead">Some brand-new files trigger a warning sign ("Suspect") without matching a known virus yet. Instead of trusting or losing them, the gate holds them safely.</p>
+      <div class="svg-box">
+        <svg viewBox="0 0 1100 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Suspect Sandbox Safe Room Flow">
+          <rect x="15" y="25" width="230" height="120" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+          <text x="130" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#78350f">Flagged "SUSPECT"</text>
+          <text x="130" y="84" text-anchor="middle" font-size="12" fill="#78350f">File immediately locked in</text>
+          <text x="130" y="106" text-anchor="middle" font-size="12" font-weight="bold" fill="#78350f">Encrypted Vault (Not Clean)</text>
+          <text x="130" y="128" text-anchor="middle" font-size="11" fill="#78350f">Ticket added to background queue</text>
+
+          <line x1="245" y1="85" x2="295" y2="85" stroke="#0f4c81" stroke-width="2.5" marker-end="url(#arr)"/>
+
+          <rect x="300" y="25" width="260" height="120" rx="10" fill="#ffffff" stroke="#0f4c81" stroke-width="2"/>
+          <text x="430" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f4c81">Isolated Test Room (Sandbox)</text>
+          <text x="430" y="84" text-anchor="middle" font-size="12" fill="#13222e">Worker decrypts &amp; sends file over</text>
+          <text x="430" y="106" text-anchor="middle" font-size="12" fill="#13222e">private wire to offline Safe Room</text>
+          <text x="430" y="128" text-anchor="middle" font-size="11" fill="#4b5e6b">Zero internet access (no data leaks)</text>
+
+          <line x1="560" y1="62" x2="625" y2="48" stroke="#065f46" stroke-width="2.5"/>
+          <line x1="560" y1="108" x2="625" y2="122" stroke="#991b1b" stroke-width="2.5"/>
+
+          <rect x="630" y="12" width="445" height="68" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+          <text x="852" y="39" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">If Safe Room says CLEAN: Runs Document Wash -&gt; Releases to Users</text>
+          <text x="852" y="61" text-anchor="middle" font-size="11" fill="#065f46">Updates ticket status to clean so your app can track it</text>
+
+          <rect x="630" y="96" width="445" height="68" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+          <text x="852" y="123" text-anchor="middle" font-size="13" font-weight="bold" fill="#991b1b">If Malicious OR Safe Room Fails: Stays Locked Forever</text>
+          <text x="852" y="145" text-anchor="middle" font-size="11" fill="#991b1b">Never reaches user downloads; security incident recorded</text>
+        </svg>
+      </div>
+      <div class="callout">
+        <strong>Customer Privacy Protected:</strong> Both the second scanner and the Safe Room live inside your own private network. Customer files are never sent to external public websites.
+      </div>
+    </div>
+    <div class="slide-foot"><span>Async Queue Keeps Normal Uploads Fast</span><span>6 / 9</span></div>
+  </section>
+
+  <!-- SLIDE 7 -->
+  <section class="slide" data-title="Continuous Re-Checking">
+    <div>
+      <div class="slide-kicker">Slide 7 of 9 &middot; Continuous Re-Scanning (Phase 2)</div>
+      <h2>Remembering to Re-Check Yesterday's Files Today</h2>
+      <p class="lead">What if a brand-new virus slipped past everyone on Monday, and the antivirus companies discovered it on Wednesday?</p>
+      <div class="three-col">
+        <div class="tile">
+          <h3>1. Automatic Re-Checks</h3>
+          <p>Whenever virus definitions update (or on a timer), the gate quietly re-scans files that passed earlier.</p>
+        </div>
+        <div class="tile danger">
+          <h3>2. Instant Recall &amp; Lock</h3>
+          <p>If a newly updated rule catches an older file, that file is immediately pulled out of clean downloads and locked in quarantine.</p>
+        </div>
+        <div class="tile ok">
+          <h3>3. Clear Incident Alert</h3>
+          <p>Logs an incident report showing which file was caught late, when it arrived, and which rule flagged it.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="tile">
+          <h3>Private Signature Updates</h3>
+          <p>Supports running a local internal signature mirror so scanners inside locked-down environments still get fresh daily threat updates.</p>
+        </div>
+        <div class="tile">
+          <h3>7-Day Emergency Patching Guide</h3>
+          <p>Includes a step-by-step operations runbook for patching ClamAV software within 7 days with a safe one-command rollback if an update misbehaves.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Closes the "Patient Zero" Window</span><span>7 / 9</span></div>
+  </section>
+
+  <!-- SLIDE 8 -->
+  <section class="slide" data-title="Testing &amp; Scoreboard">
+    <div>
+      <div class="slide-kicker">Slide 8 of 9 &middot; What Is Built &amp; Verified Today</div>
+      <h2>Our Built-In Practice Range &amp; Current Test Scoreboard</h2>
+      <p class="lead">Every component was built carefully in small pieces, reviewed independently, and tested automatically under strict safety rules.</p>
+      <div class="two-col">
+        <div class="tile ok">
+          <h3>What Has Already Passed Automatically</h3>
+          <ul>
+            <li><strong>559 automated software checks</strong> covering security validation, encryption, PDF/Word rebuilding, queue locking, and error handling.</li>
+            <li><strong>24 integration &amp; document checks</strong> verifying the guides match real code and zero cloud vendor lock-in exists.</li>
+            <li><strong>15 interactive sample apps</strong> ready to run locally (Web Console drag-and-drop page, folder scanner, REST, gRPC, and CLI tools).</li>
+            <li><strong>Offline Lab Evaluator:</strong> Measures detection rates across Day-0, Day-1, Day-7, Day-30, and benign files and generates HTML scorecards.</li>
+          </ul>
+        </div>
+        <div class="tile">
+          <h3>Where We Stand Against Commercial Systems</h3>
+          <p style="margin-bottom:0.65rem;">Compared against the 16 features of top enterprise upload scanners:</p>
+          <ul>
+            <li><strong>15 features implemented (93.75%):</strong> Type checks, path safety, active-content blocking, PDF/Word rebuilding, image scrubbing, encryption, audit trails, dual-engine voting, background sandbox queue, continuous re-scan, lab scoring.</li>
+            <li><strong>1 feature intentionally skipped (F-16):</strong> Sending files or hashes to public external cloud threat feeds (skipped to protect data privacy).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Verified on Pure Go Static Build</span><span>8 / 9</span></div>
+  </section>
+
+  <!-- SLIDE 9 -->
+  <section class="slide" data-title="What Still Needs Testing">
+    <div>
+      <div class="slide-kicker">Slide 9 of 9 &middot; Your Next Action Checklist</div>
+      <h2>What Testing Still Needs to Be Done Before Going Live</h2>
+      <p class="lead">The software code is 100% finished and tested with live ClamAV plus simulated external services on your Mac. Try the Mac demo now, plus four real-world tests requiring outside software or servers:</p>
+      <ul class="checklist">
+        <li><strong>1. Try the Live Demo on Your Mac Today (Ready Now):</strong> Run <code>./testapps/run-tests.sh demo</code> in Terminal to upload real files in Chrome and watch the live security gate work.</li>
+        <li><strong>2. Plug In Your Commercial Second Antivirus:</strong> Purchase/license a commercial Engine 2 scanner (such as OPSWAT Core or Bitdefender), point the gate at it, and test real malware detection together.</li>
+        <li><strong>3. Connect a Real Offline Sandbox Server:</strong> Install an open-source detonation sandbox (like CAPEv2) on an isolated offline host and verify suspect files pause, test safely, and release or lock cleanly.</li>
+        <li><strong>4. Run the Isolated Real Malware Lab Test:</strong> Inside an offline security lab computer, run the quarterly benchmark script against real malicious and safe documents to confirm your detection targets (90%+ Day-0 caught, 0% false alarms).</li>
+        <li><strong>5. Connect Your Main Business Application &amp; Database:</strong> Point your main application's upload workflow to the gate's API and test with your real database/secrets settings.</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>Ready for Real-World Rollout Testing</span><span>9 / 9</span></div>
+  </section>
+
+  <nav class="nav-footer" aria-label="Slide Navigation">
+    <button class="btn" type="button" id="prevBtn">&larr; Previous Slide</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn primary" type="button" id="nextBtn">Next Slide &rarr;</button>
+  </nav>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var themeBtn = document.getElementById("themeToggle");
+    var viewBtn = document.getElementById("viewModeBtn");
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+    var prevBtn = document.getElementById("prevBtn");
+    var nextBtn = document.getElementById("nextBtn");
+    var dotsWrap = document.getElementById("dots");
+    var progressBar = document.getElementById("progressBar");
+    var current = 0;
+
+    function syncTheme() {
+      themeBtn.textContent = root.getAttribute("data-theme") === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
+    }
+    themeBtn.addEventListener("click", function () {
+      root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      syncTheme();
+    });
+    syncTheme();
+
+    viewBtn.addEventListener("click", function () {
+      var showingAll = document.body.classList.toggle("show-all");
+      viewBtn.textContent = showingAll ? "Single Slide View" : "View All Slides";
+    });
+
+    function showSlide(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      current = idx;
+      slides.forEach(function (s, i) {
+        s.classList.toggle("active", i === current);
+      });
+      var btns = dotsWrap.querySelectorAll(".dot");
+      btns.forEach(function (b, i) {
+        b.classList.toggle("active", i === current);
+      });
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      progressBar.style.width = Math.round(((current + 1) / slides.length) * 100) + "%";
+    }
+
+    slides.forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dot" + (i === 0 ? " active" : "");
+      b.textContent = String(i + 1);
+      b.title = "Slide " + (i + 1) + ": " + (s.getAttribute("data-title") || "");
+      b.addEventListener("click", function () { showSlide(i); });
+      dotsWrap.appendChild(b);
+    });
+
+    prevBtn.addEventListener("click", function () { showSlide(current - 1); });
+    nextBtn.addEventListener("click", function () { showSlide(current + 1); });
+
+    document.addEventListener("keydown", function (e) {
+      if (document.body.classList.contains("show-all")) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown") { showSlide(current + 1); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { showSlide(current - 1); }
+    });
+
+    showSlide(0);
+  })();
+</script>
+</body>
+</html>

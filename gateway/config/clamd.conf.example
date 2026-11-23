@@ -1,0 +1,38 @@
+## Hardened clamd configuration example for gateway/.
+## Derived from the ClamAV sample file clamd.conf.sample; "Example" is omitted so clamd can boot.
+## Adjust LocalSocket / DatabaseDirectory / CVDCertsDirectory for your host.
+## Run clamd and the gateway with the same timezone (prefer TZ=UTC): VERSION
+## uses daemon-local ctime without a timezone, so freshness requires matching TZ.
+
+## Local Unix socket only (no TCPSocket listener).
+LocalSocket /run/clamav/clamd.sock
+LocalSocketMode 660
+FixStaleSocket yes
+
+## Prevent protocol clients from shutting down the daemon.
+EnableShutdownCommand no
+
+## Signature integrity and startup freshness check (supplemented at runtime by Go zVERSION gate).
+FIPSCryptoHashLimits yes
+FailIfCvdOlderThan 7
+
+## Area 1 heuristic alerts: separate macro and encrypted refusals.
+AlertOLE2Macros yes
+AlertEncrypted yes
+AlertEncryptedArchive yes
+AlertEncryptedDoc yes
+AlertExceedsMax yes
+
+## Bounded file, archive, and INSTREAM limits (<= 100M upload/file cap).
+StreamMaxLength 100M
+MaxFileSize 100M
+MaxScanSize 250M
+MaxRecursion 10
+MaxFiles 10000
+
+## Socket timeouts and structured detection diagnostics.
+ReadTimeout 60
+CommandReadTimeout 15
+IdleTimeout 30
+LogTime yes
+ExtendedDetectionInfo yes

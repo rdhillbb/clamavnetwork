@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClamAV Gateway: Tonight's Testing Quick Start &amp; Server Guide</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #78350f;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --ok-bg: #052e16;
+      --ok-border: #34d399;
+      --ok-text: #a7f3d0;
+      --warn-bg: #2e1a05;
+      --warn-border: #fbbf24;
+      --warn-text: #fde68a;
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.68;
+      letter-spacing: 0.01em;
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.65rem;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 68ch;
+    }
+    .controls {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+    button.theme-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.theme-btn:hover {
+      border-color: var(--accent);
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.75rem;
+      margin-bottom: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.32rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+    h3 {
+      margin: 1.2rem 0 0.5rem;
+      font-size: 1.08rem;
+      color: var(--text);
+    }
+    p, li { max-width: 82ch; }
+    .callout p, .callout li, td p, td li { max-width: none; }
+    ul, ol { padding-left: 1.35rem; margin: 0.5rem 0 0.9rem; }
+    li { margin-bottom: 0.45rem; }
+    .callout {
+      border-radius: 8px;
+      padding: 0.95rem 1.15rem;
+      margin: 0.9rem 0;
+      border-left: 4px solid var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+    .callout code {
+      background: rgba(15, 23, 42, 0.08);
+    }
+    html[data-theme="dark"] .callout code {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .callout.warn {
+      border-left-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 0.95rem 1.1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      margin: 0.6rem 0 1rem;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0 1rem;
+      font-size: 0.95rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .mini-box {
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 0.95rem 1.1rem;
+    }
+    .mini-box h4 {
+      margin: 0 0 0.45rem;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+    nav.toc a {
+      text-decoration: none;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.75rem;
+      font-weight: 600;
+      font-size: 0.93rem;
+    }
+    nav.toc a:hover { border-color: var(--accent); }
+    footer {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div>
+      <h1>ClamAV Scan Gateway (<code>scangate</code>): Tonight's Testing Quick Start</h1>
+      <p>Build status of all 15 sample programs and E2E suites, exact commands to start <code>clamd</code> + <code>scangate serve</code>, custom directory parity scanning (<code>scan-dir</code>) and Chrome staging (<code>--docs-dir</code>), and ready-to-paste test runs.</p>
+      <div class="badge-row">
+        <span class="badge ok">15 Sample Programs Built &amp; Verified</span>
+        <span class="badge ok">CGO_ENABLED=0 Pure Go</span>
+        <span class="badge ok">8 Runner Modes (all..scan-dir)</span>
+        <span class="badge">Ports: HTTP 5125 / gRPC 5126</span>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="theme-btn" type="button" id="themeToggle">Switch to Dark Mode</button>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Quick navigation">
+    <a href="#status">1. Build Status</a>
+    <a href="#start-server">2. How to Start the Server</a>
+    <a href="#web-ui">3. Using the Web Console Form</a>
+    <a href="#automated">4. Run Automated Suites</a>
+    <a href="#manual-samples">5. Run Individual Samples</a>
+    <a href="#verdicts">6. Expected Test Outcomes</a>
+  </nav>
+
+  <section class="card" id="status">
+    <h2>1. Build Status: Are All Test Applications Built?</h2>
+    <p><strong>Yes.</strong> Every Go package under <code>testapps/</code> (15 per-method sample and parity programs + E2E test suites) is implemented, compiles cleanly with <code>CGO_ENABLED=0</code>, and passes against live local <code>clamd</code> + <code>scangate serve</code>.</p>
+
+    <div class="callout warn">
+      <strong>Binary vs. Source Note</strong>
+      <table>
+        <tbody>
+          <tr>
+            <th>Build check</th>
+            <td><code>TestAllSamplePackagesBuild</code> runs <code>CGO_ENABLED=0 go -C testapps build ./...</code></td>
+          </tr>
+          <tr>
+            <th><code>scan-dir</code> runner</th>
+            <td>Compiles and runs <code>$RUNTIME_DIR/bin/scandir</code> (<code>testapps/.runtime/bin/scandir</code>) automatically</td>
+          </tr>
+          <tr>
+            <th>Other samples</th>
+            <td>Run via <code>./testapps/run-tests.sh</code> or <code>go -C testapps run</code> (compile to <code>testapps/.runtime/bin/</code> only when testing exact CLI exit codes)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Interface</th>
+          <th>Sample Programs (<code>testapps/</code>)</th>
+          <th>Automated E2E Suite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>REST HTTP</strong></td>
+          <td>
+            <code>rest/status/main.go</code><br>
+            <code>rest/scan/main.go</code><br>
+            <code>rest/scan-path/main.go</code><br>
+            <code>rest/scans/main.go</code><br>
+            <code>rest/clean-download/main.go</code>
+          </td>
+          <td><code>testapps/rest/</code> (<code>rest_scan_test.go</code>, <code>rest_audit_download_test.go</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>gRPC (<code>application/grpc+json</code>)</strong></td>
+          <td>
+            <code>grpc/status/main.go</code><br>
+            <code>grpc/scan-stream/main.go</code><br>
+            <code>grpc/scan-path/main.go</code>
+          </td>
+          <td><code>testapps/grpc/</code> (<code>grpc_e2e_test.go</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>CLI (<code>scangate</code>)</strong></td>
+          <td>
+            <code>cli/status/main.go</code><br>
+            <code>cli/scan-path/main.go</code><br>
+            <code>cli/scan-stdin/main.go</code>
+          </td>
+          <td><code>testapps/cli/</code> (<code>cli_e2e_test.go</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>Web Console &amp; Demo</strong></td>
+          <td>
+            <code>web/verify/main.go</code><br>
+            <code>web/demo/main.go</code>
+          </td>
+          <td><code>testapps/web/</code> (<code>web_e2e_test.go</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>Custom Dir Parity</strong></td>
+          <td><code>scandir/main.go</code> (REST + gRPC + CLI)</td>
+          <td><code>testapps/scandir/</code> (<code>main_test.go</code>) &amp; <code>./testapps/run-tests.sh scan-dir &lt;dir&gt;</code></td>
+        </tr>
+        <tr>
+          <td><strong>Fixtures &amp; Core</strong></td>
+          <td><code>fixtures/main.go</code> (<code>GenerateAll</code>)</td>
+          <td><code>testapps/internal/{wire,fixtures,harness}</code> + <code>testapps/docs_verify_test.go</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card" id="start-server">
+    <h2>2. How to Start the Server</h2>
+    <p>Run all commands from the repository root. Reserved ports are <strong>5125</strong> (HTTP / Web UI) and <strong>5126</strong> (gRPC).</p>
+
+    <h3>Option A: Start Full Stack for Interactive Testing (Recommended Tonight)</h3>
+    <p>Starts fresh <code>clamd</code> + <code>scangate serve</code> on <code>127.0.0.1:5125</code> (REST + Web Console) and <code>127.0.0.1:5126</code> (gRPC), generates all safe test fixtures under <code>testapps/.runtime/demo/staging/</code>, and opens Chrome to the Web Console:</p>
+    <pre><code># 1. Unauthenticated local demo (easiest for Web UI + REST + gRPC testing)
+./testapps/run-tests.sh demo
+
+# 2. Stage your own directory under custom/ alongside built-in fixtures
+./testapps/run-tests.sh demo --docs-dir /path/to/your-docs
+
+# 3. Same demo with bearer token authentication enabled (prints bearer_token to terminal)
+./testapps/run-tests.sh demo --docs-dir /path/to/your-docs --auth</code></pre>
+    <div class="callout warn">
+      <strong>Custom Staging Reuse Rule (<code>StageCustomDocs</code>)</strong>
+      <table>
+        <tbody>
+          <tr>
+            <th>Fail-closed rule</th>
+            <td>Preserves any existing <code>&lt;staging_root&gt;/custom/</code> folder and fails with <code>already exists</code> instead of overwriting it.</td>
+          </tr>
+          <tr>
+            <th>Why repeats stop</th>
+            <td><code>./testapps/run-tests.sh demo</code> reuses <code>testapps/.runtime/demo</code>, so a second <code>--docs-dir</code> run fails if <code>testapps/.runtime/demo/staging/custom</code> still exists.</td>
+          </tr>
+        </tbody>
+      </table>
+      <pre><code># Option 1: Remove the previous custom staging folder, then re-run demo
+rm -rf testapps/.runtime/demo/staging/custom
+./testapps/run-tests.sh demo --docs-dir /path/to/your-docs
+
+# Option 2: Omit --runtime-dir (uses a fresh temporary root automatically)
+go -C testapps run ./web/demo --docs-dir /path/to/your-docs --open-chrome</code></pre>
+    </div>
+    <p>Keep that terminal open while testing. When <code>--docs-dir</code> is supplied, <code>demo</code> prints <code>custom_docs_count</code>, <code>custom_docs_paths</code>, and <code>sample_paths</code> in the startup JSON line plus Chrome <strong>Scan Staged Path</strong> hints on stderr. Press <code>Ctrl-C</code> when finished to stop both <code>scangate serve</code> and <code>clamd</code> cleanly.</p>
+
+    <h3>Option A2: Start the Full Demo Server Without Auto-Opening Chrome</h3>
+    <pre><code>CGO_ENABLED=0 go -C testapps run ./web/demo \
+  --runtime-dir "$(pwd)/testapps/.runtime/demo"</code></pre>
+    <p>Once running, open <code>http://127.0.0.1:5125/</code> in Chrome at any time, or run REST/gRPC samples from a second terminal.</p>
+
+    <h3>Option B: Start Gateway Only (<code>gateway/run.sh</code>)</h3>
+    <p>Use this if you are already running <code>clamd</code> separately (expects <code>CLAMD_SOCKET</code> to point to your live <code>clamd</code> Unix socket; default <code>gateway/.runtime/run/clamd.sock</code>):</p>
+    <pre><code>export TZ=UTC
+export CLAMD_SOCKET="/path/to/your/clamd.sock"
+# Optional: export GATEWAY_API_KEY="your-runtime-token"
+./gateway/run.sh</code></pre>
+    <p><code>gateway/run.sh</code> builds <code>gateway/.runtime/scangate</code>, resolves ports <code>5125</code> and <code>5126</code> via <code>~/bin/port_registry.py</code>, creates runtime directories under <code>gateway/.runtime/</code>, and launches <code>scangate serve</code>.</p>
+
+    <h3>Option C: Start <code>scangate serve</code> Manually Without Wrapper Scripts</h3>
+    <pre><code># Build once:
+CGO_ENABLED=0 go -C gateway build -o .runtime/scangate ./cmd/scangate
+
+# Run with required TZ=UTC (keeps clamd signature timestamps aligned):
+TZ=UTC \
+GATEWAY_HTTP_HOST=127.0.0.1 GATEWAY_HTTP_PORT=5125 \
+GATEWAY_GRPC_HOST=127.0.0.1 GATEWAY_GRPC_PORT=5126 \
+CLAMD_SOCKET="/path/to/clamd.sock" \
+GATEWAY_DATA_DIR="$(pwd)/gateway/.runtime" \
+SCAN_STAGING_ROOT="$(pwd)/gateway/.runtime/staging" \
+  ./gateway/.runtime/scangate serve</code></pre>
+  </section>
+
+  <section class="card" id="web-ui">
+    <h2>3. Using the Web Console Fields (In Chrome)</h2>
+    <p>When you open <code>http://127.0.0.1:5125/</code> via <code>./testapps/run-tests.sh demo</code>, the Scan Input card shows four controls:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Control</th>
+          <th>What It Does</th>
+          <th>What to Type Tonight</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Tenant ID (sent as tenant &amp; X-Tenant)</strong></td>
+          <td>Labels which workspace/customer owns the upload (<code>clean/scans/&lt;tenant&gt;/...</code> and Recent Scans table). Allows letters, digits, <code>.</code>, <code>_</code>, <code>-</code> (1 to 64 chars).</td>
+          <td>Keep <code>default</code>, or type a label like <code>tenant-alpha</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Bearer Token (optional, kept in memory only)</strong></td>
+          <td>Sent in <code>Authorization: Bearer ...</code> only when authentication is turned on in the server. Cleared if you reload the page.</td>
+          <td><strong>Leave blank</strong> for <code>./testapps/run-tests.sh demo</code>. If you used <code>demo --auth</code>, copy the printed <code>bearer_token</code> from your terminal JSON line and paste it here (<code>#apiToken</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>Tab 1: Direct File Upload (POST /api/scan)</strong></td>
+          <td>Uploads a local file straight from your Mac browser to the gateway for scanning.</td>
+          <td>Leave this tab selected, choose a file from your Mac or under <code>testapps/.runtime/demo/staging/</code>, and click <strong>Scan Uploaded File</strong>.</td>
+        </tr>
+        <tr>
+          <td><strong>Tab 2: Scan Staged Path (POST /api/scan-path)</strong></td>
+          <td>Scans a file or whole directory already sitting inside the server's <code>SCAN_STAGING_ROOT</code> (zero browser upload).</td>
+          <td>Click this tab, type a <strong>relative</strong> path such as <code>clean/clean.pdf</code>, <code>clean</code>, <code>blocked/macros.docx</code>, <code>infected/eicar.docx</code>, <code>mixed</code>, <code>../outside/outside-clean.pdf</code>, or when <code>--docs-dir</code> was passed: <code>custom</code> or <code>custom/&lt;relpath&gt;</code> (for example <code>custom/report.pdf</code>), then click <strong>Scan Staged Path</strong>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card" id="automated">
+    <h2>4. Run Automated Suites &amp; Custom Directory Parity (<code>scan-dir</code>)</h2>
+    <p>Automated test suites bind ephemeral loopback ports (<code>127.0.0.1:0</code>), so they will not conflict even if the demo server on <code>5125</code>/<code>5126</code> is already running. Default <code>all</code> mode prints immediate <code>[run-tests]</code> progress lines and runs <code>go -C testapps test ./... -count=1 -v -p 1</code> sequentially so each test streams live instead of buffering silently across parallel packages.</p>
+    <pre><code># Run every package sequentially with live [run-tests] progress and -v -p 1 streaming:
+./testapps/run-tests.sh all
+
+# Or run one interface at a time (default -v when no extra flags are passed):
+./testapps/run-tests.sh rest -v
+./testapps/run-tests.sh grpc -v
+./testapps/run-tests.sh cli -v
+./testapps/run-tests.sh web -v
+
+# Scan any custom directory across REST, gRPC, and CLI with parity verification:
+./testapps/run-tests.sh scan-dir /path/to/your-docs --tenant tenant-alpha
+./testapps/run-tests.sh scan-dir /path/to/your-docs --tenant tenant-alpha --json</code></pre>
+    <h3>How <code>scan-dir</code> Formats Output &amp; Runs (<code>testapps/scandir</code>)</h3>
+    <table>
+      <tbody>
+        <tr>
+          <th>Stderr (live progress)</th>
+          <td>Aligned lines as each file finishes: <code>[ i/N] &lt;VERDICT&gt; &lt;path&gt; parity=OK|MISMATCH</code> (with <code>reason=&lt;REASON&gt;</code> appended only when non-empty and not <code>none</code>; no <code>sha=</code>).</td>
+        </tr>
+        <tr>
+          <th>Stdout (summary table)</th>
+          <td><code>scandir summary:</code> header, tally line, and aligned columns (<code>FILE</code>, <code>TYPE</code>, <code>VERDICT</code>, <code>REASON</code>, <code>SHA-256</code> 12-char prefix, <code>PARITY</code>), using <code>-</code> placeholders, escaped control bytes in human fields, and indented <code>mismatch:</code> rows on mismatch.</td>
+        </tr>
+        <tr>
+          <th>JSON mode (<code>--json</code>)</th>
+          <td>Emits structured <code>ScanDirReport</code> JSON on stdout with complete 64-character <code>OriginalSHA256</code> hashes.</td>
+        </tr>
+      </tbody>
+    </table>
+    <pre><code># stderr (live progress):
+[1/3] CLEAN     custom/clean.pdf                 parity=OK
+[2/3] BLOCKED   custom/macros.docx               parity=OK  reason=macros
+[3/3] INFECTED  custom/eicar.com.txt             parity=OK  reason=malware
+
+# stdout (aligned summary table):
+scandir summary: /path/to/your-docs (tenant=tenant-alpha)
+  Total: 3 | Parity: 3/3 (PASS) | Clean: 1 | Blocked: 1 | Infected: 1 | Suspect: 0 | Error: 0
+
+  FILE                  TYPE  VERDICT   REASON   SHA-256       PARITY
+  ----                  ----  -------   ------   -------       ------
+  custom/clean.pdf      pdf   CLEAN     -        9f86d081884c  OK
+  custom/macros.docx    docx  BLOCKED   macros   2c26b46b68ff  OK
+  custom/eicar.com.txt  txt   INFECTED  malware  4d1a3b7c8e90  OK</code></pre>
+    <table>
+      <thead>
+        <tr>
+          <th><code>scan-dir</code> Item</th>
+          <th>Behavior &amp; Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Runner &amp; Parity Check</th>
+          <td><code>run-tests.sh scan-dir</code> compiles <code>$RUNTIME_DIR/bin/scandir</code> (<code>testapps/.runtime/bin/scandir</code>) and <code>exec</code>s it directly so exit codes propagate verbatim. Parity compares <code>Verdict</code>, <code>Reason</code>, <code>FileType</code>, and <code>OriginalSHA256</code> across REST, gRPC, and CLI.</td>
+        </tr>
+        <tr>
+          <th><code>[--dir] &lt;dir&gt;</code></th>
+          <td>Required directory to scan (positional or <code>--dir</code>).</td>
+        </tr>
+        <tr>
+          <th><code>--tenant &lt;id&gt;</code></th>
+          <td>Tenant identifier (<code>default</code> if omitted).</td>
+        </tr>
+        <tr>
+          <th><code>--json</code></th>
+          <td>Emit structured <code>ScanDirReport</code> JSON on stdout.</td>
+        </tr>
+        <tr>
+          <th><code>--runtime-dir &lt;dir&gt;</code></th>
+          <td>Optional staging root (explicit reuse fails closed with <code>already exists</code> if <code>staging/custom</code> is present, so omit it or use a fresh/cleaned directory).</td>
+        </tr>
+        <tr>
+          <th>Exit Codes</th>
+          <td>
+            <ul>
+              <li><strong>Exit 0:</strong> Full REST/gRPC/CLI parity and zero ERROR verdicts.</li>
+              <li><strong>Exit 1:</strong> Parity mismatch, ERROR verdict, or stack/scan failure.</li>
+              <li><strong>Exit 2:</strong> Invalid flags, missing/non-dir/symlink/empty directory, or invalid --tenant.</li>
+            </ul>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card" id="manual-samples">
+    <h2>5. Run Individual Sample Programs (Two Terminals)</h2>
+    <p>Keep the live server running in <strong>Terminal 1</strong>, then open <strong>Terminal 2</strong> to set endpoint environment variables and run individual REST, gRPC, Web, or CLI samples.</p>
+
+    <h3>Terminal 1: Start the Live Server</h3>
+    <pre><code># Option A (starts clamd + scangate serve on ports 5125/5126 and opens Chrome):
+./testapps/run-tests.sh demo
+
+# Or Option A2 (same server without auto-opening Chrome):
+CGO_ENABLED=0 go -C testapps run ./web/demo --runtime-dir "$(pwd)/testapps/.runtime/demo"</code></pre>
+
+    <h3>Terminal 2: Set Endpoints &amp; Fixtures</h3>
+    <pre><code># Run from the repository root:
+export GATEWAY_URL="http://127.0.0.1:$(python3 -B "$HOME/bin/port_registry.py" get clamav-gateway-http --quiet)"
+export GATEWAY_GRPC_ADDR="127.0.0.1:$(python3 -B "$HOME/bin/port_registry.py" get clamav-gateway-grpc --quiet)"
+# If demo started with --auth, paste the printed token here (never save to disk):
+# export GATEWAY_API_KEY="&lt;token-from-demo-stdout&gt;"
+
+# Generate standalone fixtures under testapps/.runtime/fixtures:
+./testapps/run-tests.sh fixtures</code></pre>
+
+    <div class="grid-2">
+      <div class="mini-box">
+        <h4>REST API Samples (<code>testapps/rest/</code>)</h4>
+        <pre><code># Status check
+CGO_ENABLED=0 go -C testapps run ./rest/status --url "$GATEWAY_URL"
+
+# Upload &amp; scan a clean PDF
+CGO_ENABLED=0 go -C testapps run ./rest/scan \
+  --url "$GATEWAY_URL" \
+  --tenant tenant-alpha \
+  --file "$(pwd)/testapps/.runtime/fixtures/staging/clean/clean.pdf"
+
+# Path scan relative to server staging root
+CGO_ENABLED=0 go -C testapps run ./rest/scan-path \
+  --url "$GATEWAY_URL" --tenant tenant-alpha --path clean/clean.pdf
+
+# List recent audit records
+CGO_ENABLED=0 go -C testapps run ./rest/scans \
+  --url "$GATEWAY_URL" --tenant tenant-alpha --limit 10
+
+# Download clean object (use storage_ref from scan result)
+CGO_ENABLED=0 go -C testapps run ./rest/clean-download \
+  --url "$GATEWAY_URL" --key "scans/tenant-alpha/scan-..." \
+  --out "$(pwd)/testapps/.runtime/downloaded.pdf"</code></pre>
+      </div>
+
+      <div class="mini-box">
+        <h4>gRPC &amp; Web Verifier Samples</h4>
+        <pre><code># gRPC readiness status
+CGO_ENABLED=0 go -C testapps run ./grpc/status --addr "$GATEWAY_GRPC_ADDR"
+
+# gRPC streaming file scan
+CGO_ENABLED=0 go -C testapps run ./grpc/scan-stream \
+  --addr "$GATEWAY_GRPC_ADDR" \
+  --tenant tenant-alpha \
+  --file "$(pwd)/testapps/.runtime/fixtures/staging/clean/clean.docx"
+
+# gRPC path scan
+CGO_ENABLED=0 go -C testapps run ./grpc/scan-path \
+  --addr "$GATEWAY_GRPC_ADDR" --tenant tenant-alpha --path clean
+
+# Automated Web Console + REST parity check
+CGO_ENABLED=0 go -C testapps run ./web/verify \
+  --url "$GATEWAY_URL" \
+  --staging-root "$(pwd)/testapps/.runtime/demo/staging"</code></pre>
+      </div>
+    </div>
+
+    <h3>CLI Sample Programs (<code>testapps/cli/</code>)</h3>
+    <div class="callout">
+      <strong>Exit Code Tip:</strong> Compile CLI samples first if you want exact shell exit codes (<code>0</code> = clean/ready, <code>1</code> = blocked/infected/stale, <code>2</code> = invalid arguments), because <code>go run</code> wraps non-zero child exits into exit code <code>1</code>.
+    </div>
+    <pre><code># Build scangate binary and CLI samples into testapps/.runtime/bin/
+mkdir -p testapps/.runtime/bin
+CGO_ENABLED=0 go -C gateway build -o "$(pwd)/testapps/.runtime/bin/scangate" ./cmd/scangate
+CGO_ENABLED=0 go -C testapps build -o "$(pwd)/testapps/.runtime/bin/cli-status" ./cli/status
+CGO_ENABLED=0 go -C testapps build -o "$(pwd)/testapps/.runtime/bin/cli-scan-path" ./cli/scan-path
+CGO_ENABLED=0 go -C testapps build -o "$(pwd)/testapps/.runtime/bin/cli-scan-stdin" ./cli/scan-stdin
+
+# Point CLAMD_SOCKET to the running demo socket (printed at demo startup):
+export DEMO_SOCK="$(find testapps/.runtime/demo -name clamd.sock | head -n 1)"
+
+./testapps/.runtime/bin/cli-status --scangate ./testapps/.runtime/bin/scangate --clamd-socket "$DEMO_SOCK"
+./testapps/.runtime/bin/cli-scan-path --scangate ./testapps/.runtime/bin/scangate \
+  --clamd-socket "$DEMO_SOCK" --staging-root "$(pwd)/testapps/.runtime/fixtures/staging" \
+  --data-dir "$(pwd)/testapps/.runtime/cli-data" --tenant tenant-alpha --path clean/clean.pdf
+./testapps/.runtime/bin/cli-scan-stdin --scangate ./testapps/.runtime/bin/scangate \
+  --clamd-socket "$DEMO_SOCK" --data-dir "$(pwd)/testapps/.runtime/cli-data" \
+  --tenant tenant-alpha --name clean.pdf --file "$(pwd)/testapps/.runtime/fixtures/staging/clean/clean.pdf"</code></pre>
+  </section>
+
+  <section class="card" id="verdicts">
+    <h2>6. Expected Test File Outcomes</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Fixture File (<code>testapps/.runtime/fixtures/staging/</code>)</th>
+          <th>Expected Verdict</th>
+          <th>Reason</th>
+          <th>Stored Object Location</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>clean/clean.{pdf,docx,html,md,jpg,png}</code></td>
+          <td><strong>CLEAN</strong></td>
+          <td><code>none</code> (JPEG re-encoded cleanly)</td>
+          <td><code>clean/scans/&lt;tenant&gt;/&lt;scan_id&gt;</code></td>
+        </tr>
+        <tr>
+          <td><code>blocked/macros.docx</code>, <code>js.pdf</code>, <code>openaction.pdf</code></td>
+          <td><strong>BLOCKED</strong></td>
+          <td><code>macros</code> or <code>active_content</code></td>
+          <td>Encrypted in <code>quarantine/</code> + <code>.meta.json</code></td>
+        </tr>
+        <tr>
+          <td><code>blocked/wrong_type.pdf</code>, <code>blocked/empty.pdf</code></td>
+          <td><strong>BLOCKED</strong></td>
+          <td><code>wrong_type</code></td>
+          <td>Encrypted in <code>quarantine/</code></td>
+        </tr>
+        <tr>
+          <td><code>infected/eicar.docx</code></td>
+          <td><strong>INFECTED</strong></td>
+          <td><code>malware</code></td>
+          <td>Encrypted in <code>quarantine/</code> (HTTP 403 on clean download)</td>
+        </tr>
+        <tr>
+          <td><code>../outside/outside-clean.pdf</code> (or <code>mixed/escape-link.pdf</code>)</td>
+          <td><strong>BLOCKED</strong> / HTTP 403</td>
+          <td><code>path_rejected</code></td>
+          <td>Rejected before read; zero clean write</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>For full details, sample flags, and JSON payload schemas, see <a href="scangate-test-suite-user-guide.html">scangate-test-suite-user-guide.html</a> and <code>testapps/USER-GUIDE.md</code>.</p>
+  </section>
+
+  <footer>
+    ClamAV Upload-Scan Gateway (<code>scangate</code>) &middot; Self-contained offline quick-start report
+  </footer>
+</main>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("themeToggle");
+    function syncLabel() {
+      var dark = root.getAttribute("data-theme") === "dark";
+      btn.textContent = dark ? "Switch to Light Mode" : "Switch to Dark Mode";
+    }
+    btn.addEventListener("click", function () {
+      root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      syncLabel();
+    });
+    syncLabel();
+  })();
+</script>
+</body>
+</html>
